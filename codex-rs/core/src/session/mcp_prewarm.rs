@@ -64,6 +64,7 @@ impl Session {
                 if auth_changed {
                     session.mark_mcp_runtime_dirty(McpRefreshReason::AuthChangeNotification);
                 }
+                // logika: legacy[undeclared-attribute, undeclared-span]
                 let span = tracing::info_span!("mcp.runtime.prewarm", auth_changed);
                 if let Some(parent_trace) = parent_trace {
                     set_parent_from_w3c_trace_context(&span, &parent_trace);

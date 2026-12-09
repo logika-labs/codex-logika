@@ -57,6 +57,7 @@ impl NoiseStreamHandler for ConnectionProcessor {
             drop(tracing::info_span!(
                 target: "codex_otel.trace_safe",
                 parent: request_span,
+                // logika: legacy[undeclared-span]
                 "codex.exec_server.noise_request_received",
             ));
         }

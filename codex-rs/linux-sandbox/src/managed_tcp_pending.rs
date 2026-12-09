@@ -125,6 +125,7 @@ impl Owner {
         stream.set_read_timeout(Some(INTERVAL))?;
         loop {
             match stream.peek(&mut [0]) {
+                // logika: legacy[swallowed-exception]
                 Err(e)
                     if matches!(
                         e.kind(),

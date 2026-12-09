@@ -103,9 +103,11 @@ pub struct EnvironmentSkillLoadOutcome {
 
 /// Discovers skills without converting environment-owned paths to host paths.
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "skills.environment.load",
     level = "info",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(skill_count = tracing::field::Empty)
 )]
 pub async fn load_environment_skills_from_root(

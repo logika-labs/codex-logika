@@ -1998,14 +1998,20 @@ impl ModelClientSession {
 
     /// Returns a websocket connection for this turn.
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "model_client.websocket_connection",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             provider = %self.client.state.provider.info().name,
+            // logika: legacy[undeclared-attribute]
             wire_api = %self.client.state.provider.info().wire_api,
+            // logika: legacy[undeclared-attribute]
             transport = "responses_websocket",
+            // logika: legacy[undeclared-attribute]
             api.path = "/responses",
+            // logika: legacy[undeclared-attribute]
             turn.has_metadata_header = params.responses_metadata.has_turn_metadata()
         )
     )]
@@ -2118,15 +2124,22 @@ impl ResponsesHttpExecutor<'_> {
     /// Handles reasoning summaries, verbosity, and the `text` controls used for output schemas.
     #[allow(clippy::too_many_arguments)]
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "model_client.stream_responses_api",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             model = %model_info.slug,
+            // logika: legacy[undeclared-attribute]
             wire_api = %self.client.state.provider.info().wire_api,
+            // logika: legacy[undeclared-attribute]
             transport = "responses_http",
+            // logika: legacy[undeclared-attribute]
             http.method = "POST",
+            // logika: legacy[undeclared-attribute]
             api.path = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             turn.has_metadata_header = responses_metadata.has_turn_metadata()
         )
     )]
@@ -2361,15 +2374,22 @@ impl ModelClientSession {
     /// Streams a turn via the Responses API over WebSocket transport.
     #[allow(clippy::too_many_arguments)]
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "model_client.stream_responses_websocket",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             model = %model_info.slug,
+            // logika: legacy[undeclared-attribute]
             wire_api = %self.client.state.provider.info().wire_api,
+            // logika: legacy[undeclared-attribute]
             transport = "responses_websocket",
+            // logika: legacy[undeclared-attribute]
             api.path = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             turn.has_metadata_header = responses_metadata.has_turn_metadata(),
+            // logika: legacy[undeclared-attribute]
             websocket.warmup = warmup
         )
     )]

@@ -297,6 +297,7 @@ pub(crate) fn remove_cached_directory_plugins(
     let cache_path = cache_path(codex_home, &cache_key);
     match std::fs::remove_file(&cache_path) {
         Ok(()) => {}
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(err) => {
             warn!(

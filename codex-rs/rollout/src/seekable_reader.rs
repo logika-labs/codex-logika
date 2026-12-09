@@ -26,6 +26,7 @@ impl RolloutReader {
         for attempt in 0..4 {
             match File::open(&plain_path) {
                 Ok(file) => return Ok(Self::Plain(file)),
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                 Err(err) => return Err(err),
             }

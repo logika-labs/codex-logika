@@ -113,6 +113,7 @@ impl Login {
                 Err(Some(error)) if !transient(Some(&error)) => {
                     return Err(Some(blocked_recovery(&error).unwrap_or(RECOVERY_FAILED)));
                 }
+                // logika: legacy[swallowed-exception]
                 Err(_) => {}
             }
         }

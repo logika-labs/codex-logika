@@ -40,14 +40,19 @@ use codex_protocol::openai_models::GuardianUnscoredAction as UnscoredAction;
 
 impl GuardianV2Extension {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "guardian_scoring_observation",
         level = "debug",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             thread_id = input.thread_store.level_id(),
             turn_id = input.turn_id,
+            // logika: legacy[undeclared-attribute]
             call_id = input.call_id,
+            // logika: legacy[undeclared-attribute]
             tool_name = %input.tool_name,
+            // logika: legacy[undeclared-attribute]
             tool_call_index = tracing::field::Empty,
         )
     )]

@@ -208,6 +208,7 @@ pub(super) async fn compatibility_warning(
                     requested.retain(|name, _| !required.contains_key(name));
                 }
             }
+            // logika: legacy[swallowed-exception]
             Err(err) if is_method_not_found(&err) => {}
             Err(_) => return Err("could not check daemon configuration requirements".to_string()),
         }

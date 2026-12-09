@@ -167,6 +167,7 @@ pub(crate) fn materialize_rollout_for_append_blocking(path: &Path) -> io::Result
         stage = "remove_source";
         match std::fs::remove_file(compressed_path.as_path()) {
             Ok(()) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == io::ErrorKind::NotFound => {}
             Err(err) => return Err(err),
         }
@@ -189,6 +190,7 @@ fn persist_temp_file_noclobber(
     match std::fs::hard_link(temp_file.path(), destination) {
         Ok(()) => return Ok(()),
         Err(err) if err.kind() == io::ErrorKind::AlreadyExists => return Ok(()),
+        // logika: legacy[swallowed-exception]
         Err(_) => {}
     }
     match temp_file.persist_noclobber(destination) {
@@ -443,6 +445,7 @@ mod worker {
             let path = marker_dir.join(RUN_MARKER_FILE_NAME);
             match create_run_marker_file(path.as_path()) {
                 Ok(()) => return Ok(Some(Self::new(path))),
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(err) => return Err(err),
             }
@@ -457,6 +460,7 @@ mod worker {
             }
             match std::fs::remove_file(path.as_path()) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                 Err(err) => return Err(err),
             }
@@ -1166,6 +1170,7 @@ mod worker {
                     }
                     match tokio::fs::remove_file(path.as_path()).await {
                         Ok(()) => metrics::temp_cleanup(trigger, "removed"),
+                        // logika: legacy[swallowed-exception]
                         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                         Err(err) => {
                             errors = true;

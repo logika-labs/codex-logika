@@ -221,6 +221,7 @@ impl WebSocketConnector {
                 Err(WebSocketError::Http(response)) => self
                     .http_client_factory
                     .store_chatgpt_response_cookies(&uri, response.headers()),
+                // logika: legacy[swallowed-exception]
                 Err(_) => {}
             }
             result.map(|(inner, response)| {

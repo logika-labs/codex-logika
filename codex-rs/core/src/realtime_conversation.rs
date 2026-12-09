@@ -714,6 +714,7 @@ impl RealtimeConversationManager {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "realtime_conversation.running_state",
         level = "trace",
         skip_all

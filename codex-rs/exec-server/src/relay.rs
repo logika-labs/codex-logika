@@ -513,6 +513,7 @@ pub(crate) trait HarnessKeyValidator: Send + Sync {
 ///
 /// Parsing the first Noise message authenticates the harness key. Only a
 /// successful registry check turns that pending handshake into a virtual stream.
+// logika: legacy[undeclared-attribute]
 #[tracing::instrument(level = "debug", skip_all, fields(noise_side = "executor"))]
 pub(crate) async fn run_multiplexed_environment<T, E, V, H>(
     stream: T,
@@ -576,11 +577,17 @@ where
             MAX_HANDSHAKE_DIAGNOSTICS_PER_MINUTE => {
                 let span = tracing::info_span!(
                     parent: None,
+                    // logika: legacy[undeclared-span]
                     "codex.exec_server.noise_handshake_diagnostics_rate_limited",
+                    // logika: legacy[undeclared-attribute]
                     noise_event = "handshake_diagnostics",
+                    // logika: legacy[undeclared-attribute]
                     noise_outcome = "rate_limited",
+                    // logika: legacy[undeclared-attribute]
                     noise_side = "executor",
+                    // logika: legacy[undeclared-attribute]
                     environment_id,
+                    // logika: legacy[undeclared-attribute]
                     executor_registration_id,
                 );
                 let _entered = span.enter();
@@ -1030,14 +1037,23 @@ fn record_handshake_diagnostic(
     // A separate span ends promptly even if the physical relay stays connected.
     let span = tracing::info_span!(
         parent: None,
+        // logika: legacy[undeclared-span]
         "codex.exec_server.noise_handshake_diagnostic",
+        // logika: legacy[undeclared-attribute]
         noise_event = "handshake",
+        // logika: legacy[undeclared-attribute]
         noise_outcome,
+        // logika: legacy[undeclared-attribute]
         noise_side = "executor",
+        // logika: legacy[undeclared-attribute]
         environment_id,
+        // logika: legacy[undeclared-attribute]
         executor_registration_id,
+        // logika: legacy[undeclared-attribute]
         stream_id,
+        // logika: legacy[undeclared-attribute]
         noise_reason = reason,
+        // logika: legacy[undeclared-attribute]
         registry_status = ?registry_status,
     );
     let _entered = span.enter();

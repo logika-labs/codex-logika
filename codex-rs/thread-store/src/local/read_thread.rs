@@ -301,6 +301,7 @@ pub(super) async fn resolve_requested_rollout_path(
     loop {
         if let Some(resolved_path) = codex_rollout::existing_rollout_path(&path).await {
             match std::fs::canonicalize(&resolved_path) {
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound && retries_remaining > 0 => {
                 }
                 result => {

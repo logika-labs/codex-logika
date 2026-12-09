@@ -73,12 +73,16 @@ impl<T: HttpTransport> ResponsesClient<T> {
 
     /// Observes the encoded request before private connector results are attached.
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "responses.stream_request",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             transport = "responses_http",
+            // logika: legacy[undeclared-attribute]
             http.method = "POST",
+            // logika: legacy[undeclared-attribute]
             api.path = "/responses"
         )
     )]
@@ -139,13 +143,18 @@ impl<T: HttpTransport> ResponsesClient<T> {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "responses.stream",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             transport = "responses_http",
+            // logika: legacy[undeclared-attribute]
             http.method = "POST",
+            // logika: legacy[undeclared-attribute]
             api.path = "/responses",
+            // logika: legacy[undeclared-attribute]
             turn.has_state = turn_state.is_some()
         )
     )]

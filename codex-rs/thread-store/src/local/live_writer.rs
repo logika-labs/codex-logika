@@ -191,6 +191,7 @@ pub(super) async fn resume_thread(
 #[tracing::instrument(
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(item_count = params.items.len())
 )]
 pub(super) async fn append_items(

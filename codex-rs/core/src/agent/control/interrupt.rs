@@ -49,7 +49,9 @@ impl LocalAgentControl {
         };
         match result {
             Ok(()) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if matches!(err.details(), CodexErrorDetails::ThreadNotFound(_)) => {}
+            // logika: legacy[swallowed-exception]
             Err(err)
                 if version == MultiAgentVersion::V2
                     && matches!(err.details(), CodexErrorDetails::InternalAgentDied) => {}

@@ -334,6 +334,7 @@ async fn load_skills_under_root(
             Err(message) if skill_root.scope != SkillScope::System => {
                 errors.push(SkillError { path, message });
             }
+            // logika: legacy[swallowed-exception]
             Err(_) => {}
         }
     }

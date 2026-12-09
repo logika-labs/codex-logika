@@ -385,6 +385,7 @@ fn wait_for_installed_state(
             Ok(plugin) if plugin.installed == expected_state.is_installed() => return Ok(plugin),
             Ok(_) => {}
             Err(err) if Instant::now() >= deadline => return Err(err),
+            // logika: legacy[swallowed-exception]
             Err(_) => {}
         }
         if Instant::now() >= deadline {

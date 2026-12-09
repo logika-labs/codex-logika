@@ -223,6 +223,7 @@ impl McpManager {
     }
 
     #[allow(clippy::too_many_arguments)]
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.runtime_config.project_for_step", skip_all)]
     pub(crate) async fn runtime_config_for_step(
         &self,
@@ -262,6 +263,7 @@ impl McpManager {
     }
 
     /// Resolves only plugins from this step's ready roots, independent of shared MCP refresh.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "plugins.select_for_step", skip_all)]
     pub(crate) async fn selected_plugins_for_step<'a>(
         &self,

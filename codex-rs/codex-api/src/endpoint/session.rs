@@ -72,9 +72,11 @@ impl<T: HttpTransport> EndpointSession<T> {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "endpoint_session.execute_with",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(http.method = %method, api.path = path)
     )]
     pub(crate) async fn execute_with<C>(
@@ -117,9 +119,11 @@ impl<T: HttpTransport> EndpointSession<T> {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "endpoint_session.stream_encoded_json_with",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(http.method = %method, api.path = path)
     )]
     pub(crate) async fn stream_encoded_json_with<C>(

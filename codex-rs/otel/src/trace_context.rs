@@ -460,6 +460,7 @@ mod tests {
             tracing_subscriber::registry().with(tracing_opentelemetry::layer().with_tracer(tracer));
         let _guard = subscriber.set_default();
 
+        // logika: legacy[undeclared-span]
         let span = trace_span!("test_span");
         let _entered = span.enter();
         let trace_id = current_span_trace_id().expect("trace id");

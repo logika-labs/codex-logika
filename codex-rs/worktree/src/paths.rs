@@ -27,6 +27,7 @@ pub(crate) fn allocate_worktree_root(root: &Path, repository_name: &OsStr) -> Re
         let bucket = root.join(&identifier[..4]);
         match fs::create_dir(&bucket) {
             Ok(()) => return Ok(bucket.join(repository_name)),
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
             Err(error) => {
                 return Err(error).with_context(|| {

@@ -77,6 +77,7 @@ const forwardSignal = (signal) => {
   if (!child.killed) {
     try {
       child.kill(signal);
+    // logika: legacy[swallowed-exception]
     } catch {
       /* ignore */
     }

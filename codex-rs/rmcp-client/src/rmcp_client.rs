@@ -856,8 +856,10 @@ impl RmcpClient {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "mcp.tools.list_page",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(mcp.has_cursor = params.as_ref().is_some_and(|params| params.cursor.is_some()))
     )]
     pub async fn list_tools(

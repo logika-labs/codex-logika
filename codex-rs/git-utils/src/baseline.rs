@@ -126,6 +126,7 @@ async fn with_baseline_lock<T: Send + 'static>(
         for dir in [root.join(".codex-baseline"), control.clone()] {
             match fs::create_dir(&dir) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err)
                     if err.kind() == std::io::ErrorKind::AlreadyExists
                         && fs::symlink_metadata(&dir)?.is_dir()
@@ -161,12 +162,14 @@ fn discard_baseline_path(path: &Path) -> anyhow::Result<()> {
             // Invalidate before deletion: interruption must not leave trusted partial metadata.
             match fs::remove_file(path.join(BASELINE_VERSION_FILE)) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                 Err(err) => return Err(err.into()),
             }
             fs::remove_dir_all(path)?;
         }
         Ok(_) => fs::remove_file(path)?,
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(err) => return Err(err.into()),
     }

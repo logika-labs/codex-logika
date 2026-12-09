@@ -26,8 +26,10 @@ pub(crate) struct CatalogRefreshState {
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "cloud_catalog.refresh.acquire_lock",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(acquired)
 )]
 async fn acquire_refresh_lock(
@@ -52,12 +54,14 @@ impl Session {
             .cloud_catalog_preparation
             .refresh_lock
             .lock()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("cloud_catalog.step.acquire_lock"))
             .await;
         self.prepare_locked_catalogs(&mut guard);
         guard
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "cloud_catalog.prepare_locked", skip_all)]
     fn prepare_locked_catalogs(&self, catalogs: &mut CatalogRefreshState) {
         self.finish_catalog_startup(catalogs);
@@ -74,6 +78,7 @@ impl Session {
         clippy::await_holding_invalid_type,
         reason = "catalog publication must remain serialized with step preparation"
     )]
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "cloud_catalog.refresh", skip_all)]
     pub(crate) async fn refresh_cloud_plugins(self: &Arc<Self>) -> anyhow::Result<()> {
         self.cloud_catalog_preparation

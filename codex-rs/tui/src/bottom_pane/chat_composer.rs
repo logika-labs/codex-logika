@@ -11923,6 +11923,7 @@ mod tests {
         assert!(composer.draft.textarea.is_empty());
         match rx.try_recv() {
             Ok(event) => panic!("unexpected event: {event:?}"),
+            // logika: legacy[swallowed-exception]
             Err(tokio::sync::mpsc::error::TryRecvError::Empty) => {}
             Err(err) => panic!("unexpected channel state: {err:?}"),
         }
@@ -11960,6 +11961,7 @@ mod tests {
         assert!(composer.draft.textarea.is_empty());
         match rx.try_recv() {
             Ok(event) => panic!("unexpected event: {event:?}"),
+            // logika: legacy[swallowed-exception]
             Err(tokio::sync::mpsc::error::TryRecvError::Empty) => {}
             Err(err) => panic!("unexpected channel state: {err:?}"),
         }

@@ -153,8 +153,10 @@ impl LocalFileSystem {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "fs.read_file",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(sandboxed = sandbox.is_some_and(FileSystemSandboxContext::should_read_from_sandbox))
     )]
     async fn read_file(
@@ -200,8 +202,10 @@ impl LocalFileSystem {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "fs.get_metadata",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(sandboxed = sandbox.is_some_and(FileSystemSandboxContext::should_read_from_sandbox))
     )]
     async fn get_metadata(

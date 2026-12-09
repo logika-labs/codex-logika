@@ -304,14 +304,20 @@ async fn wait_until_cell_ready_for_dispatch(
 
 impl CodeModeSessionDelegate for CodeModeCellDelegate {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode.broker.invoke_tool",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             conversation.id = %self.broker.thread_id,
+            // logika: legacy[undeclared-attribute]
             cell.id = %invocation.cell_id,
+            // logika: legacy[undeclared-attribute]
             runtime_tool_call_id = invocation.runtime_tool_call_id.as_str(),
+            // logika: legacy[undeclared-attribute]
             tool_name = invocation.tool_name.name.as_str(),
+            // logika: legacy[undeclared-attribute]
             tool_namespace = invocation.tool_name.namespace.as_deref(),
         )
     )]

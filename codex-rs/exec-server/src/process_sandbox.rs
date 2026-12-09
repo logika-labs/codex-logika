@@ -37,8 +37,10 @@ use crate::sandbox_selection::sandbox_selection;
 use crate::sandbox_selection::windows_sandbox_backend;
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.exec_server.process_prepare_sandbox",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(process.id = trace_process_id(params.process_id.as_str())),
 )]
 pub(crate) async fn prepare_exec_request_with_telemetry(

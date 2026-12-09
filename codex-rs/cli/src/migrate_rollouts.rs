@@ -425,6 +425,7 @@ async fn thread_storage_bytes(codex_home: &Path, thread_history_db_path: &Path) 
         path.push(suffix);
         match tokio::fs::metadata(path).await {
             Ok(metadata) => bytes = bytes.saturating_add(metadata.len()),
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
             Err(error) => return Err(error),
         }

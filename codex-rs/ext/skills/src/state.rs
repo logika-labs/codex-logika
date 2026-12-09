@@ -128,9 +128,11 @@ impl SkillsThreadState {
 
     /// Returns the executor catalog, reusing matching discovery caches.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "skills.executor.refresh_executor_catalog",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(root_count = query.executor_roots.len())
     )]
     pub(crate) async fn refresh_executor_catalog(
@@ -348,6 +350,7 @@ impl SkillsThreadState {
     }
 
     /// Fetches and publishes one catalog; Core serializes discovery and step snapshots.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "skills.cloud.refresh_cloud_catalog", level = "info", skip_all)]
     async fn discover_cloud_catalog(
         &self,

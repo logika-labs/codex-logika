@@ -271,6 +271,7 @@ impl LiveThread {
         ))
     }
 
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(level = "trace", skip_all, fields(item_count = raw_items.len()))]
     pub async fn append_items(&self, raw_items: &[RolloutItem]) -> ThreadStoreResult<()> {
         let items = self

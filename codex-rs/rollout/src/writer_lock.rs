@@ -192,6 +192,7 @@ impl WriterLockCoordinator {
                         );
                     }
                 }
+                // logika: legacy[swallowed-exception]
                 Err(std::fs::TryLockError::WouldBlock) => {}
                 Err(std::fs::TryLockError::Error(err)) => {
                     warn!(

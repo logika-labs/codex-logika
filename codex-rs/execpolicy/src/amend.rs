@@ -137,6 +137,7 @@ fn append_rule_line(policy_path: &Path, rule: &str) -> Result<(), AmendError> {
         })?;
     match std::fs::create_dir(dir) {
         Ok(()) => {}
+        // logika: legacy[swallowed-exception]
         Err(ref source) if source.kind() == std::io::ErrorKind::AlreadyExists => {}
         Err(source) => {
             return Err(AmendError::CreatePolicyDir {

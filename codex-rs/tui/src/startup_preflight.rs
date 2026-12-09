@@ -56,6 +56,7 @@ pub(super) fn should_delay_startup_composer_for_first_login(
                 return false;
             }
         }
+        // logika: legacy[swallowed-exception]
         Err(error)
             if error.kind() == io::ErrorKind::NotFound
                 && matches!(codex_home.try_exists(), Ok(false)) => {}

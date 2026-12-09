@@ -49,6 +49,7 @@ pub(super) async fn startup_list(
                     models,
                 });
             }
+            // logika: legacy[swallowed-exception]
             Err(TypedRequestError::Server { source, .. }) if source.code == -32602 => {}
             Err(err) => return Err(err),
         }

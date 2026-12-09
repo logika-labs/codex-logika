@@ -263,9 +263,11 @@ impl Session {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "record_conversation_items",
         level = "trace",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(item_count = items.len())
     )]
     pub(crate) async fn record_annotated_conversation_items(

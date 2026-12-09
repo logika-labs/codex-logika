@@ -71,6 +71,7 @@ pub(crate) struct ExhaustedResponseRetry {
 
 /// Returns `Ok(())` when the caller should retry the request loop, or the original error when
 /// it is terminal or the retry budget is exhausted.
+// logika: legacy[undeclared-attribute]
 #[tracing::instrument(level = "trace", skip_all, fields(request = ?request))]
 pub(crate) async fn handle_response_stream_error(
     retry_state: &mut ResponsesStreamRetryState,
@@ -103,7 +104,20 @@ pub(crate) async fn handle_response_stream_error(
         ResponsesStreamRequest::RemoteCompactionV2 => RetryOperation::RemoteCompactionV2,
     };
     let retry_count = retry_state.retries.saturating_add(1);
+    let decided =
+        |decision: &'static str, attempt: u64, delay: Option<Duration>, err: &CodexErr| {
+            record_decision(
+                request,
+                turn_context,
+                attempt,
+                max_retries,
+                decision,
+                delay,
+                err,
+            );
+        };
     let Some(delay) = err.retry_delay(retry_count) else {
+        decided("not_retryable", retry_count, None, &err);
         return Err(err);
     };
     let retry_after = err.retry_after();
@@ -118,6 +132,12 @@ pub(crate) async fn handle_response_stream_error(
         && !turn_context.provider.info().is_amazon_bedrock()
     {
         let retry_delay = retry_state.connection_retry_delay;
+        decided(
+            "reconnect",
+            retry_state.connection_retries.saturating_add(1),
+            Some(retry_delay),
+            &err,
+        );
         warn!(
             turn_id = %turn_context.sub_id,
             error = %err,
@@ -153,6 +173,7 @@ pub(crate) async fn handle_response_stream_error(
     }
     // Another request can already have switched this session to HTTP.
     if switched || requires_http_fallback {
+        decided("fallback_transport", retry_count, None, &err);
         retry_state.retries = 0;
         return Ok(());
     }
@@ -160,6 +181,12 @@ pub(crate) async fn handle_response_stream_error(
     if retry_state.retries < max_retries {
         retry_state.retries = retry_count;
         log_retry(request, turn_context, &err, retry_count, max_retries, delay);
+        let advised = retry_after.map_or(delay, |retry_after| {
+            retry_after
+                .deadline()
+                .saturating_duration_since(Instant::now())
+        });
+        decided("retry", retry_count, Some(advised), &err);
 
         // Keep quick reconnects quiet. Explain long server-directed waits before sleeping.
         let first_websocket_retry =
@@ -194,6 +221,7 @@ pub(crate) async fn handle_response_stream_error(
         return Ok(());
     }
 
+    decided("exhausted", retry_count, None, &err);
     sess.services
         .thread_extension_data
         .insert(ExhaustedResponseRetry {
@@ -201,6 +229,40 @@ pub(crate) async fn handle_response_stream_error(
             retry_at: retry_after.map(RetryAfter::deadline),
         });
     Err(err)
+}
+
+/// A sampling request's retry decision, as `model_sample.retry` under the request's span.
+fn record_decision(
+    request: ResponsesStreamRequest,
+    turn_context: &TurnContext,
+    attempt: u64,
+    max_retries: u64,
+    decision: &'static str,
+    delay: Option<Duration>,
+    err: &CodexErr,
+) {
+    if !matches!(request, ResponsesStreamRequest::Sampling) {
+        return;
+    }
+    drop(tracing::info_span!(
+        "model_sample.retry",
+        turn_id = %turn_context.sub_id,
+        attempt = attempt as i64,
+        max_retries = max_retries as i64,
+        decision,
+        error_kind = error_kind(err),
+        delay_ms = delay.map(|delay| delay.as_millis() as i64),
+    ));
+}
+
+/// The error's kind, without what it carries: the name of its details' variant.
+pub(crate) fn error_kind(err: &CodexErr) -> String {
+    let details = format!("{:?}", err.details());
+    details
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+        .next()
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn should_report_first_websocket_retry(

@@ -135,6 +135,7 @@ impl McpConnectionSet {
         }
     }
 
+    // logika: legacy[undeclared-span]
     #[instrument(name = "mcp.binding.catalog_revision_wait", skip_all)]
     pub(crate) async fn stable_catalog_revisions(
         &self,
@@ -212,6 +213,7 @@ impl McpConnectionSet {
         Box::pin(self.list_tools_with_errors(|_| true)).await.0
     }
 
+    // logika: legacy[undeclared-attribute]
     #[instrument(level = "trace", skip_all, fields(mcp_server_count = self.servers.len()))]
     pub(crate) async fn list_tools_with_errors(
         &self,
@@ -254,9 +256,13 @@ impl McpConnectionSet {
                     let server_tools = view
                         .listed_catalog(server_name.name(), &self.tool_plugin_context, exposure)
                         .instrument(trace_span!(
+                            // logika: legacy[undeclared-span]
                             "list_tools_for_server",
+                            // logika: legacy[undeclared-attribute]
                             server_name = %server_name,
+                            // logika: legacy[undeclared-attribute]
                             has_cached_tools,
+                            // logika: legacy[undeclared-attribute]
                             startup_complete
                         ))
                         .await;
@@ -307,8 +313,10 @@ impl McpConnectionSet {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "mcp.binding.server_startup_wait",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(mcp.server.name = server_name.name(), outcome),
     )]
     async fn wait_for_binding_startup(
@@ -438,6 +446,7 @@ impl McpConnectionSet {
                     .await;
                 (server_name, view, cached_tools)
             }))
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.binding.startup_wait"))
             .await;
         let catalog = &config.mcp_server_catalog;
@@ -533,6 +542,7 @@ impl McpConnectionSet {
                 raw_definition_json_bytes,
             ))
         }))
+        // logika: legacy[undeclared-span]
         .instrument(tracing::info_span!("mcp.binding.catalog_capture"))
         .await;
         let mut raw_definition_json_bytes = 0usize;
@@ -859,6 +869,7 @@ impl McpConnectionSet {
         let managed_client = view
             .connection
             .client()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.apps.client_ready_wait"))
             .await
             .context("failed to get client")?;

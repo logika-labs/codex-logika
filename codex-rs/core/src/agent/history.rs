@@ -349,6 +349,7 @@ pub(super) async fn load_agent_model_context(
 }
 
 /// Prepare copied history while leaving startup settings and timing with the caller.
+// logika: legacy[undeclared-span]
 #[tracing::instrument(name = "agent.spawn.prepare_forked_history", skip_all)]
 pub(super) async fn prepare_forked_history(
     state: &ThreadManagerState,

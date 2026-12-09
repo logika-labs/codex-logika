@@ -78,6 +78,8 @@ pub struct OtelProvider {
     pub tracer: Option<Tracer>,
     pub metrics: Option<MetricsClient>,
     headers_helper: Option<Arc<HeadersHelper>>,
+    /// Logika's enhancer, when it is the process's telemetry: it owns the providers above.
+    logika: Option<logika_otel::Logika>,
     shutdown_started: AtomicBool,
     shutdown_worker: Option<mpsc::SyncSender<ShutdownWorker>>,
 }
@@ -109,6 +111,11 @@ impl OtelProvider {
     /// Flushes and shuts down configured exporters at most once.
     pub fn shutdown(&self) {
         if self.shutdown_started.swap(/*val*/ true, Ordering::AcqRel) {
+            return;
+        }
+        if let Some(logika) = &self.logika {
+            // Logs, then spans, then `_instance_end`: the enhancer orders its own pipelines.
+            logika.shutdown();
             return;
         }
 
@@ -215,11 +222,43 @@ impl OtelProvider {
     /// Apply the process owner's settings. A disabled configuration discards buffered startup
     /// operations. Constructing a secondary provider with `try_new` leaves that decision to its host.
     pub fn try_new_for_process(settings: &OtelSettings) -> Result<Option<Self>, Box<dyn Error>> {
+        if let Some(provider) = Self::try_new_logika(settings)? {
+            crate::metrics::buffered::GLOBAL.disable(/*owner*/ None);
+            return Ok(Some(provider));
+        }
         let provider = Self::try_new(settings)?;
         if provider.as_ref().and_then(Self::metrics).is_none() {
             crate::metrics::buffered::GLOBAL.disable(/*owner*/ None);
         }
         Ok(provider)
+    }
+
+    /// Logika's enhancer as the process's tracer and logger provider, when an SDK key is set
+    /// (`OTEL_EXPORTER_OTLP_HEADERS`, which `logika test` sets): Codex's own spans and the ledger's
+    /// events then go to Logika, judged against the ledger built into this binary (or the file
+    /// `LOGIKA_LEDGER` names). Without a key, Codex's own exporters are configured as before.
+    fn try_new_logika(settings: &OtelSettings) -> Result<Option<Self>, Box<dyn Error>> {
+        if std::env::var_os("OTEL_EXPORTER_OTLP_HEADERS").is_none_or(|headers| headers.is_empty()) {
+            return Ok(None);
+        }
+        let config = logika_otel::Config::new(settings.service_version.clone())
+            .ledger(crate::logika::ledger_path()?);
+        let logika = logika_otel::init(config)?;
+        let tracer_provider = logika.tracer_provider().clone();
+        let tracer = tracer_provider.tracer(settings.service_name.clone());
+        let mut provider = Self {
+            logger: Some(logika.logger_provider().clone()),
+            tracer_provider: Some(tracer_provider),
+            tracer: Some(tracer),
+            metrics: None,
+            headers_helper: None,
+            logika: Some(logika),
+            shutdown_started: AtomicBool::default(),
+            shutdown_worker: None,
+        };
+        provider.prepare_shutdown_worker()?;
+        crate::trace_context::set_tracestate_entries(settings.tracestate.clone())?;
+        Ok(Some(provider))
     }
 
     /// Builds a provider for traces over OTLP/HTTP.
@@ -352,6 +391,7 @@ impl OtelProvider {
             tracer,
             metrics,
             headers_helper,
+            logika: None,
             shutdown_started: AtomicBool::default(),
             shutdown_worker: None,
         };

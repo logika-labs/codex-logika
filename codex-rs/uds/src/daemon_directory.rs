@@ -22,6 +22,7 @@ pub fn prepare_shared_daemon_socket_directory() -> io::Result<PathBuf> {
     let directory = shared_daemon_socket_directory()?;
     match fs::DirBuilder::new().mode(0o700).create(&directory) {
         Ok(()) => {}
+        // logika: legacy[swallowed-exception]
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
         Err(error) => return Err(error),
     }

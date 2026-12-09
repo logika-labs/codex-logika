@@ -229,7 +229,9 @@ pub trait ModelsManager: fmt::Debug + Send + Sync {
                 self.build_available_models(catalog.models)
             }
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "list_models",
+                // logika: legacy[undeclared-attribute]
                 refresh_strategy = %refresh_strategy
             )),
         )
@@ -333,9 +335,13 @@ pub trait ModelsManager: fmt::Debug + Send + Sync {
                 )
             }
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "get_default_model",
+                // logika: legacy[undeclared-attribute]
                 model.provided = model.is_some(),
+                // logika: legacy[undeclared-attribute]
                 allow_provider_model_fallback,
+                // logika: legacy[undeclared-attribute]
                 refresh_strategy = %refresh_strategy
             )),
         )
@@ -733,6 +739,7 @@ impl ModelsManager for OpenAiModelsManager {
         self.auth_manager.as_deref()
     }
 
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(skip_all, fields(model = model))]
     fn get_model_info<'a>(
         &'a self,
@@ -1204,6 +1211,7 @@ impl ModelsManager for StaticModelsManager {
                 .collect()
         })
     }
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(skip_all, fields(model = model))]
     fn get_model_info<'a>(
         &'a self,
@@ -1243,9 +1251,13 @@ impl ModelsManager for StaticModelsManager {
                     .unwrap_or_else(|| default_model_from_available(available_models))
             }
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "get_default_model",
+                // logika: legacy[undeclared-attribute]
                 model.provided = model.is_some(),
+                // logika: legacy[undeclared-attribute]
                 allow_provider_model_fallback,
+                // logika: legacy[undeclared-attribute]
                 refresh_strategy = %refresh_strategy
             )),
         )

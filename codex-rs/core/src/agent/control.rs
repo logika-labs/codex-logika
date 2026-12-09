@@ -711,6 +711,7 @@ impl LocalAgentControl {
         let Some(agent_graph_store) = state.agent_graph_store() else {
             return Ok(false);
         };
+        // logika: legacy[undeclared-span]
         let span = tracing::info_span!("agent.spawn.upsert_thread_spawn_edge").or_current();
         let upsert = span.in_scope(|| {
             agent_graph_store.upsert_thread_spawn_edge(

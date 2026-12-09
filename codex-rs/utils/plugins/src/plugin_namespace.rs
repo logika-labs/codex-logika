@@ -51,6 +51,7 @@ pub fn find_plugin_manifest_path(plugin_root: &Path) -> Option<PathBuf> {
                 return Some(agent_manifest_path);
             }
         }
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(_) => return None,
     }
@@ -67,6 +68,7 @@ pub fn find_plugin_manifest_path(plugin_root: &Path) -> Option<PathBuf> {
         match std::fs::symlink_metadata(&manifest_path) {
             Ok(metadata) if metadata.file_type().is_file() => return Some(manifest_path),
             Ok(_) => return None,
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
             Err(_) => return None,
         }

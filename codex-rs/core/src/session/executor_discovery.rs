@@ -86,8 +86,10 @@ impl Session {
 
     /// Acquires V2 inventories and reports changes without scheduling an MCP refresh.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "capability_roots.snapshot_for_step_v2",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(for_skills = skill_turn.is_some())
     )]
     pub(super) async fn executor_capability_discovery_for_step_v2(

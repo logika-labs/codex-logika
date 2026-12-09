@@ -1115,6 +1115,7 @@ fn register_code_mode_executors(
     (code_mode_tool_names, exec_definitions)
 }
 
+// logika: legacy[undeclared-attribute]
 #[instrument(level = "trace", skip_all, fields(tool_spec_count = specs.len()))]
 fn merge_into_namespaces(specs: Vec<ToolSpec>, mcp_namespaces: &HashSet<&str>) -> Vec<ToolSpec> {
     let mut merged_specs = Vec::with_capacity(specs.len());
@@ -1665,6 +1666,7 @@ fn add_collaboration_tools(context: &CoreToolPlanContext<'_>, registry: &mut Too
     }
 }
 
+// logika: legacy[undeclared-attribute]
 #[instrument(level = "trace", skip_all, fields(dynamic_tool_count = dynamic_tools.len()))]
 fn append_dynamic_tool_runtimes(dynamic_tools: &[DynamicToolSpec], registry: &mut ToolRegistry) {
     for spec in dynamic_tools {

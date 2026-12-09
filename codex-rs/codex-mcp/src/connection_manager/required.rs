@@ -43,8 +43,11 @@ impl McpConnectionSet {
             failures
         }
         .instrument(info_span!(
+            // logika: legacy[undeclared-span]
             "session_init.required_mcp_wait",
+            // logika: legacy[undeclared-attribute]
             otel.name = "session_init.required_mcp_wait",
+            // logika: legacy[undeclared-attribute]
             session_init.required_mcp_server_count = self.required_servers.len(),
         ))
         .await;

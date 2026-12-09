@@ -71,6 +71,7 @@ pub(crate) async fn run_migrations(
         .run_direct(/*target*/ None, conn, /*skip*/ false)
         .await
     {
+        // logika: legacy[swallowed-exception]
         Err(MigrateError::VersionMismatch(_)) => {}
         result => return result,
     }

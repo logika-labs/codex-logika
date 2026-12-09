@@ -68,8 +68,10 @@ impl SandboxedFileSystem {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "capability_roots.discover_v1",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(root_count = params.roots.len())
     )]
     pub(crate) async fn discover_capability_roots(

@@ -149,11 +149,14 @@ impl GrpcCodeModeHost {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode_host.grpc.close_session",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.name = "code_mode_host.grpc.close_session",
+            // logika: legacy[undeclared-attribute]
             session.id = %request.session_id,
         )
     )]
@@ -302,13 +305,18 @@ impl GrpcCodeModeHost {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode_host.grpc.wait",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.name = "code_mode_host.grpc.wait",
+            // logika: legacy[undeclared-attribute]
             session.id = %request.session_id,
+            // logika: legacy[undeclared-attribute]
             cell.id = %request.cell_id,
+            // logika: legacy[undeclared-attribute]
             wait.id = %request.wait_id,
         )
     )]
@@ -437,6 +445,7 @@ impl CodeModeHost for GrpcCodeModeHost {
     {
         let trace = trace_context_from_request(&request);
         let request = request.into_inner();
+        // logika: legacy[undeclared-span]
         let open_session_span = tracing::info_span!("code_mode_host.grpc.open_session");
         if let Some(trace) = trace.as_ref() {
             codex_otel::set_parent_from_w3c_trace_context(&open_session_span, trace);
@@ -502,10 +511,15 @@ impl CodeModeHost for GrpcCodeModeHost {
         let trace = trace_context_from_request(&request);
         let request = request.into_inner();
         let execute_span = tracing::info_span!(
+            // logika: legacy[undeclared-span]
             "code_mode_host.grpc.execute",
+            // logika: legacy[undeclared-attribute]
             otel.name = "code_mode_host.grpc.execute",
+            // logika: legacy[undeclared-attribute]
             session.id = %request.session_id,
+            // logika: legacy[undeclared-attribute]
             execution.id = %request.execution_id,
+            // logika: legacy[undeclared-attribute]
             call_id = %request.tool_call_id,
         );
         if let Some(trace) = trace.as_ref() {

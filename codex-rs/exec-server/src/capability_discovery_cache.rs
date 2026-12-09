@@ -76,8 +76,10 @@ impl ExecutorCapabilityDiscoveryCache {
 
     /// Returns discoveries in root order using only the captured environment handles.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "capability_roots.discovery_cache.resolve",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(root_count = roots.len())
     )]
     pub async fn discover(

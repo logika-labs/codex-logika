@@ -1403,6 +1403,7 @@ impl App {
                 }
                 self.chat_widget.maybe_send_next_queued_input();
             }
+            // logika: legacy[swallowed-exception]
             Err(err) if self.recover_transport_error(&err) => {}
             Err(err) => {
                 let warnings = self

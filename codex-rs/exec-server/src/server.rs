@@ -45,8 +45,10 @@ pub async fn run_main(
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.exec_server",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(otel.kind = "internal")
 )]
 pub async fn run_main_with_telemetry(

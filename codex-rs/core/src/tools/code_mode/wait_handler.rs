@@ -77,13 +77,17 @@ impl CodeModeWaitHandler {
     // Default to interrupted if this future is dropped; telemetry::CodeModeToolCallGuard::finish
     // overwrites this handler's captured span on explicit success or failure, including early errors.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode.handler.wait",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             conversation.id = %invocation.session.thread_id,
             turn_id = invocation.turn.sub_id.as_str(),
+            // logika: legacy[undeclared-attribute]
             call_id = trace_id(&invocation.call_id),
+            // logika: legacy[undeclared-attribute]
             cell.id = tracing::field::Empty,
             outcome = "interrupted",
         )

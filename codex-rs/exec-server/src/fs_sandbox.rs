@@ -62,6 +62,7 @@ impl FileSystemSandboxRunner {
         }
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "fs.sandbox_request", skip_all)]
     pub(crate) async fn run(
         &self,
@@ -83,8 +84,10 @@ impl FileSystemSandboxRunner {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "fs.sandbox_prepare",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(permission_entries = tracing::field::Empty)
     )]
     fn sandbox_command(
@@ -228,6 +231,7 @@ fn bazel_bwrap_env_key_is_allowed(_key: &str) -> bool {
     false
 }
 
+// logika: legacy[undeclared-span]
 #[tracing::instrument(name = "fs.sandbox_execute", skip_all)]
 async fn run_command(
     command: SandboxExecRequest,

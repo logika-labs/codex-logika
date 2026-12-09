@@ -141,6 +141,7 @@ impl PidBackend {
             let recovery_file = codex_app_server_transport::daemon_recovery_file_path(codex_home);
             match fs::remove_file(&recovery_file).await {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                 Err(err) => {
                     tracing::warn!(path = %recovery_file.display(), %err, "failed to clear daemon recovery state before legacy launch");
@@ -185,6 +186,7 @@ impl PidBackend {
             if matches!(self.command_kind, PidCommandKind::UpdateLoop { .. }) {
                 match fs::remove_file(self.pid_file.with_extension("ready")).await {
                     Ok(()) => {}
+                    // logika: legacy[swallowed-exception]
                     Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                     Err(err) => return Err(err).context("failed to clear updater readiness"),
                 }
@@ -197,6 +199,7 @@ impl PidBackend {
                     let shutdown_file = self.pid_file.with_extension("shutdown");
                     match fs::remove_file(&shutdown_file).await {
                         Ok(()) => {}
+                        // logika: legacy[swallowed-exception]
                         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                         Err(err) => {
                             return Err(err).context("failed to clear updater shutdown request");

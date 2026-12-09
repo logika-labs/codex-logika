@@ -596,6 +596,7 @@ impl McpRuntime {
         Self::binding_from_published_runtime(current, &required_servers, required_plugins).await
     }
 
+    // logika: legacy[undeclared-attribute, undeclared-span]
     #[tracing::instrument(name = "mcp.binding.capture", skip_all, fields(cache_hit))]
     async fn binding_from_published_runtime(
         current: Arc<PublishedMcpRuntime>,
@@ -608,6 +609,7 @@ impl McpRuntime {
             .stable_catalog_revisions(required_servers, required_plugins)
             .await;
         if let Some(catalog_revisions) = &stable_catalog_revisions {
+            // logika: legacy[undeclared-span]
             let cached = tracing::info_span!("mcp.binding.cache_lock_wait").in_scope(|| {
                 current
                     .cached_binding

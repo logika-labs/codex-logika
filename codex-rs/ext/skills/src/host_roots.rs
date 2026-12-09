@@ -216,6 +216,7 @@ async fn repo_agents_skill_roots<'a>(
                 match registered.try_recv() {
                     Ok(invalidated) => entry.watch = EmptyRootsWatch::Watching(invalidated),
                     Err(oneshot::error::TryRecvError::Empty) => register = false,
+                    // logika: legacy[swallowed-exception]
                     Err(oneshot::error::TryRecvError::Closed) => {}
                 }
             }
@@ -425,6 +426,7 @@ async fn find_project_root(
                     complete: true,
                 };
             }
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
             Err(error) => {
                 tracing::warn!(

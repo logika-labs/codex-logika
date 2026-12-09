@@ -189,6 +189,7 @@ impl ShellSnapshot {
         shell_environment_policy: ShellEnvironmentPolicy,
         sandbox: Option<ShellSnapshotSandbox>,
     ) -> Option<Arc<ShellSnapshotFile>> {
+        // logika: legacy[undeclared-attribute, undeclared-span]
         let snapshot_span = info_span!("shell_snapshot", thread_id = %config.session_id);
         async {
             let credential_broker = if let Some(receiver) = config.credential_broker.as_ref() {

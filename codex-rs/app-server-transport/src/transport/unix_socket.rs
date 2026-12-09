@@ -84,6 +84,7 @@ pub async fn bind_private_daemon_socket(
                 .await
             {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
                 Err(error) => return Err(error),
             }
@@ -285,7 +286,9 @@ async fn prepare_control_socket_path(socket_path: &Path) -> IoResult<()> {
                 ),
             ));
         }
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == ErrorKind::NotFound => {}
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == ErrorKind::ConnectionRefused => {}
         Err(err) => {
             if !socket_path.exists() {

@@ -656,6 +656,7 @@ pub(crate) async fn run_turn(
 
             // Construct the input that we will send to the model.
             let sampling_request_input = SamplingInput::capture(&sess, &turn_context)
+                // logika: legacy[undeclared-span]
                 .instrument(trace_span!("run_turn.prepare_sampling_request_input"))
                 .await;
 
@@ -734,6 +735,7 @@ pub(crate) async fn run_turn(
                     .await;
                     (has_pending_input, token_status)
                 }
+                // logika: legacy[undeclared-span]
                 .instrument(trace_span!("run_turn.collect_post_sampling_state"))
                 .await;
                 // Self-stop suppresses the tool follow-up. Fresh input still runs after compaction.
@@ -1177,6 +1179,7 @@ async fn turn_diff_display_roots(step_context: &StepContext) -> Vec<(String, Pat
     display_roots
 }
 
+// logika: legacy[undeclared-span]
 #[instrument(name = "run_hooks_and_record_inputs", level = "trace", skip_all)]
 pub(crate) async fn run_hooks_and_record_input_entries(
     sess: &Arc<Session>,
@@ -1645,6 +1648,7 @@ async fn build_skills_and_plugins(
 #[tracing::instrument(
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(user_input_count = user_input.len())
 )]
 async fn build_extension_turn_input_items(
@@ -1704,6 +1708,7 @@ async fn build_extension_turn_input_items(
 #[tracing::instrument(
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(input_count = input.len())
 )]
 async fn track_turn_resolved_config_analytics(
@@ -1905,6 +1910,7 @@ async fn maybe_run_previous_model_inline_compact(
 #[instrument(
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(reason = ?reason, phase = ?phase)
 )]
 async fn run_auto_compact(
@@ -1932,9 +1938,13 @@ async fn run_auto_compact(
     );
     let _profile_guard = turn_context.turn_timing_state.begin_compaction();
     let _compaction_span = trace_span!(
+        // logika: legacy[undeclared-span]
         "codex.compaction",
+        // logika: legacy[undeclared-attribute]
         codex.turn.phase = "compaction",
+        // logika: legacy[undeclared-attribute]
         conversation.id = %sess.thread_id,
+        // logika: legacy[undeclared-attribute]
         turn.id = %turn_context.sub_id,
     );
     if turn_context.config.features.enabled(Feature::TokenBudget) {
@@ -2127,17 +2137,76 @@ impl SamplingInput {
     }
 }
 
+/// One sampling request with its stream retries, as the `model_sample` event: every retry
+/// decision is a `retry` child, and every way out of it a `settled` one, so a retry that never
+/// settles shows.
+#[allow(clippy::too_many_arguments)]
+async fn run_sampling_request(
+    sess: Arc<Session>,
+    step_context: Arc<StepContext>,
+    turn_store: Arc<codex_extension_api::ExtensionData>,
+    turn_diff_tracker: SharedTurnDiffTracker,
+    client_session: &mut ModelClientSession,
+    input: SamplingInput,
+    unfinished_plan_id: &mut Option<String>,
+    cancellation_token: CancellationToken,
+) -> CodexResult<(SamplingRequestResult, Vec<String>)> {
+    let turn_id = step_context.turn.sub_id.clone();
+    let span = tracing::info_span!(
+        "model_sample",
+        turn_id = %turn_id,
+        max_retries = step_context.turn.provider.info().stream_max_retries() as i64,
+        // logika: ignore[undeclared-attribute] -- tracing-opentelemetry reads otel.status_* as the span status, not as attributes
+        otel.status_code = field::Empty,
+        // logika: ignore[undeclared-attribute] -- the span status description, not an attribute
+        otel.status_description = field::Empty,
+    );
+    let result = run_sampling_request_attempts(
+        sess,
+        step_context,
+        turn_store,
+        turn_diff_tracker,
+        client_session,
+        input,
+        unfinished_plan_id,
+        cancellation_token,
+    )
+    .instrument(span.clone())
+    .await;
+    let (outcome, error_kind) = match &result {
+        Ok(_) => ("completed", None),
+        Err(err) if crate::tasks::ends_turn_as_interrupted(err) => ("aborted", None),
+        Err(err) => ("error", Some(crate::responses_retry::error_kind(err))),
+    };
+    drop(tracing::info_span!(
+        parent: &span,
+        "model_sample.settled",
+        turn_id = %turn_id,
+        outcome,
+        error_kind,
+    ));
+    if let Err(err) = &result
+        && outcome == "error"
+    {
+        span.record("otel.status_code", "ERROR");
+        span.record("otel.status_description", err.to_string());
+    }
+    result
+}
+
 #[allow(clippy::too_many_arguments)]
 #[allow(deprecated)]
 #[instrument(level = "trace",
     skip_all,
     fields(
         turn_id = %step_context.turn.sub_id,
+        // logika: legacy[undeclared-attribute]
         model = %step_context.settings.model_info.slug,
+        // logika: legacy[undeclared-attribute]
         cwd = %step_context.turn.cwd.display()
     )
 )]
-async fn run_sampling_request(
+async fn run_sampling_request_attempts(
     sess: Arc<Session>,
     step_context: Arc<StepContext>,
     turn_store: Arc<codex_extension_api::ExtensionData>,
@@ -2355,6 +2424,7 @@ pub(super) enum PreparedToolRecommendations {
 }
 
 impl PreparedToolRecommendations {
+    // logika: legacy[undeclared-span]
     #[instrument(name = "plugins.recommendations.load", level = "info", skip_all)]
     pub(super) async fn load(sess: &Session, turn_context: &TurnContext) -> Self {
         let auth = sess.services.auth_manager.auth().await;
@@ -2380,7 +2450,9 @@ impl PreparedToolRecommendations {
     skip_all,
     fields(
         turn_id = %turn_context.sub_id,
+        // logika: legacy[undeclared-attribute]
         model = %model_info.slug,
+        // logika: legacy[undeclared-attribute]
         apps_enabled = turn_context.apps_enabled()
     )
 )]
@@ -2417,6 +2489,7 @@ pub(super) async fn built_tools(
                 &accessible_connectors,
                 &loaded_plugin_app_connector_ids,
             )
+            // logika: legacy[undeclared-span]
             .instrument(trace_span!("built_tools.load_discoverable_tools"))
             .await
             {
@@ -3162,6 +3235,7 @@ async fn drain_in_flight(
     skip_all,
     fields(
         turn_id = %step_context.turn.sub_id,
+        // logika: legacy[undeclared-attribute]
         model = %step_context.settings.model_info.slug
     )
 )]
@@ -3211,9 +3285,13 @@ async fn try_run_sampling_request(
     }
     // Do not enter this span: overlapping tools must not retain it past sampling.
     let sampling_span = trace_span!(
+        // logika: legacy[undeclared-span]
         "codex.sampling",
+        // logika: legacy[undeclared-attribute]
         codex.turn.phase = "sampling",
+        // logika: legacy[undeclared-attribute]
         conversation.id = %sess.thread_id,
+        // logika: legacy[undeclared-attribute]
         turn.id = %turn_context.sub_id,
     );
     let uses_sequential_cutoff_reasoning_summaries = turn_context
@@ -3251,6 +3329,7 @@ async fn try_run_sampling_request(
                 responses_metadata,
                 &inference_trace,
             )
+            // logika: legacy[undeclared-span]
             .instrument(trace_span!("stream_request"));
         let send = async {
             if interrupt_at_boundary {
@@ -3323,6 +3402,7 @@ async fn try_run_sampling_request(
         plan_mode.then(|| PlanModeStreamState::new(unfinished_plan_id.clone()));
     let defer_streamed_turn_items_for_contributors =
         !sess.services.extensions.turn_item_contributors().is_empty();
+    // logika: legacy[undeclared-span]
     let receiving_span = trace_span!("receiving_stream");
     // Sending the request starts the first item, even before the first stream event arrives.
     let mut between_items = false;
@@ -3349,23 +3429,36 @@ async fn try_run_sampling_request(
         }
         let handle_responses = trace_span!(
             parent: &receiving_span,
+            // logika: legacy[undeclared-span]
             "handle_responses",
+            // logika: legacy[undeclared-attribute]
             otel.name = field::Empty,
+            // logika: legacy[undeclared-attribute]
             tool_name = field::Empty,
+            // logika: legacy[undeclared-attribute]
             from = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.request.reasoning_effort = %reasoning_effort,
+            // logika: legacy[undeclared-attribute]
             gen_ai.usage.input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             gen_ai.usage.cache_read.input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             gen_ai.usage.cache_write.input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             gen_ai.usage.output_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.usage.reasoning_output_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.usage.total_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.response.receive_wait_ms = field::Empty,
         );
 
         let receive_started = Instant::now();
         let receive = resampling
             .next(&mut stream)
+            // logika: legacy[undeclared-span]
             .instrument(trace_span!(parent: &handle_responses, "receiving"))
             .or_cancel(&preempt)
             .or_cancel(&cancellation_token);
@@ -4084,9 +4177,13 @@ async fn try_run_sampling_request(
             .turn_timing_state
             .begin_tool_blocking(tool_runtime.batch_timing());
         let _tool_blocking_span = trace_span!(
+            // logika: legacy[undeclared-span]
             "codex.tool_blocking",
+            // logika: legacy[undeclared-attribute]
             codex.turn.phase = "tool_blocking",
+            // logika: legacy[undeclared-attribute]
             conversation.id = %sess.thread_id,
+            // logika: legacy[undeclared-attribute]
             turn.id = %turn_context.sub_id,
         );
         let mut outputs = futures::stream::iter(completed_tools).chain(in_flight);

@@ -90,6 +90,7 @@ pub(crate) struct HostSkillDiscovery {
 }
 
 impl Session {
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "skills.host.snapshot_for_step", skip_all)]
     pub(crate) async fn host_skills_for_step(
         &self,

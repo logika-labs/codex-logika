@@ -966,8 +966,10 @@ impl Environment {
     /// Returns environment information from the selected execution/filesystem environment.
     /// Remote metadata is cached for the current client's lifetime.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "exec_server.environment.info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(remote = self.is_remote())
     )]
     pub async fn info(&self) -> Result<EnvironmentInfo, ExecServerError> {
@@ -1018,8 +1020,10 @@ impl Environment {
     /// retirement do not restore it. Ordinary disconnect recovery is unchanged unless
     /// refresh retires the session.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "exec_server.environment.refresh_connection",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(remote = self.is_remote())
     )]
     pub async fn refresh_connection(&self) -> Result<(), ExecServerError> {
@@ -1034,8 +1038,10 @@ impl Environment {
     /// Fetches uncached metadata, connecting or waiting for recovery as needed.
     // TODO: Remove after app-server migrates off of force_environment_info.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "exec_server.environment.force_info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(remote = self.is_remote())
     )]
     pub async fn force_info(&self) -> Result<EnvironmentInfo, ExecServerError> {
@@ -1172,8 +1178,10 @@ impl Environment {
 
     /// Waits for initial startup, retrying a previous transient failure when possible.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "exec_server.environment.wait_until_ready",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(remote = self.is_remote())
     )]
     pub async fn wait_until_ready(&self) -> Result<(), ExecServerError> {

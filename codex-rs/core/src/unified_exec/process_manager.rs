@@ -489,14 +489,19 @@ impl UnifiedExecProcessManager {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "unified_exec.exec_command",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             conversation.id = %context.session.thread_id,
             turn_id = trace_id(&context.step_context.turn.sub_id),
+            // logika: legacy[undeclared-attribute]
             call_id = trace_id(&context.call_id),
+            // logika: legacy[undeclared-attribute]
             unified_exec_process_id = request.process_id,
+            // logika: legacy[undeclared-attribute]
             mode = "resumable",
             outcome = tracing::field::Empty,
         )
@@ -918,15 +923,21 @@ impl UnifiedExecProcessManager {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "unified_exec.write_stdin",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             conversation.id = %context.session.thread_id,
             turn_id = trace_id(&context.step_context.turn.sub_id),
+            // logika: legacy[undeclared-attribute]
             call_id = trace_id(&context.call_id),
+            // logika: legacy[undeclared-attribute]
             original_exec_call_id = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             unified_exec_process_id = request.terminal.process_id,
+            // logika: legacy[undeclared-attribute]
             interaction = if request.input.is_empty() { "poll" } else { "write" },
             outcome = tracing::field::Empty,
         )
@@ -1536,6 +1547,7 @@ impl UnifiedExecProcessManager {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "unified_exec.open_session",
         level = "info",
         skip_all,
@@ -1631,13 +1643,17 @@ impl UnifiedExecProcessManager {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "unified_exec.collect_output",
         level = "info",
         skip_all,
         fields(
             outcome = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             stop_reason = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             exit_signaled = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             output_closed = tracing::field::Empty,
         )
     )]

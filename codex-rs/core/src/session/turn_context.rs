@@ -1159,6 +1159,7 @@ impl Session {
     }
 
     #[allow(clippy::too_many_arguments)]
+    // logika: legacy[undeclared-span]
     #[instrument(name = "turn_context.make", level = "trace", skip_all)]
     pub(crate) fn make_turn_context(
         thread_id: ThreadId,
@@ -1398,6 +1399,7 @@ impl Session {
         .await
     }
 
+    // logika: legacy[undeclared-attribute, undeclared-span]
     #[instrument(name = "turn_context.build", level = "trace", skip_all, fields(?build_mode))]
     #[expect(
         clippy::expect_used,

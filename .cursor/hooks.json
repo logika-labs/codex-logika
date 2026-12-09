@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "logika hook session-start cursor",
+        "timeout": 900
+      }
+    ],
+    "stop": [
+      {
+        "command": "logika hook stop cursor",
+        "timeout": 900
+      }
+    ]
+  }
+}

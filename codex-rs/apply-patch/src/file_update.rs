@@ -18,6 +18,45 @@ mod tests;
 pub(crate) struct AppliedPatch {
     pub(crate) original_contents: String,
     pub(crate) new_contents: String,
+    /// How each chunk's old lines were found in the file, in the patch's order.
+    pub(crate) matches: Vec<ChunkMatch>,
+}
+
+/// How one chunk's old lines matched the file: the strictest of `seek_sequence`'s passes that
+/// accepts the lines found, and how many of them differ from the patch in leading whitespace.
+pub(crate) struct ChunkMatch {
+    pub(crate) pass: &'static str,
+    pub(crate) pattern_lines: usize,
+    pub(crate) indent_mismatched_lines: usize,
+}
+
+impl ChunkMatch {
+    fn of(found: &[String], pattern: &[String]) -> Self {
+        let pass = if found == pattern {
+            "exact"
+        } else if found
+            .iter()
+            .zip(pattern)
+            .all(|(a, b)| a.trim_end() == b.trim_end())
+        {
+            "trailing_whitespace"
+        } else if found.iter().zip(pattern).all(|(a, b)| a.trim() == b.trim()) {
+            "indentation"
+        } else {
+            "unicode"
+        };
+        let indent = |line: &str| line.len() - line.trim_start().len();
+        let indent_mismatched_lines = found
+            .iter()
+            .zip(pattern)
+            .filter(|(a, b)| !a.trim().is_empty() && a[..indent(a)] != b[..indent(b)])
+            .count();
+        Self {
+            pass,
+            pattern_lines: pattern.len(),
+            indent_mismatched_lines,
+        }
+    }
 }
 
 /// Return *only* the new file contents (joined into a single `String`) after
@@ -45,12 +84,13 @@ pub(crate) async fn derive_new_contents_from_chunks(
     let path_text = path.inferred_native_path_string();
     let mut source_file = SourceFile::parse(&original_contents);
     let original_lines = source_file.line_texts();
-    let replacements = compute_replacements(&original_lines, &path_text, chunks)?;
+    let (replacements, matches) = compute_replacements(&original_lines, &path_text, chunks)?;
     source_file.apply_replacements(&replacements);
     let new_contents = source_file.into_contents();
     Ok(AppliedPatch {
         original_contents,
         new_contents,
+        matches,
     })
 }
 
@@ -61,8 +101,9 @@ fn compute_replacements(
     original_lines: &[String],
     path: &str,
     chunks: &[UpdateFileChunk],
-) -> std::result::Result<Vec<Replacement>, ApplyPatchError> {
+) -> std::result::Result<(Vec<Replacement>, Vec<ChunkMatch>), ApplyPatchError> {
     let mut replacements: Vec<Replacement> = Vec::new();
+    let mut matches: Vec<ChunkMatch> = Vec::new();
     let mut line_index: usize = 0;
 
     for chunk in chunks {
@@ -122,6 +163,10 @@ fn compute_replacements(
         }
 
         if let Some(start_idx) = found {
+            matches.push(ChunkMatch::of(
+                &original_lines[start_idx..start_idx + pattern.len()],
+                pattern,
+            ));
             // Context lines occur in both sides of a patch chunk. Keep those
             // original lines in place so their exact contents and terminators
             // survive, especially when the file has mixed line endings.
@@ -162,7 +207,7 @@ fn compute_replacements(
 
     replacements.sort_by_key(|(index, _, _)| *index);
 
-    Ok(replacements)
+    Ok((replacements, matches))
 }
 
 /// Intended result of a file update for apply_patch.
@@ -192,6 +237,7 @@ pub async fn unified_diff_from_chunks_with_context(
     let AppliedPatch {
         original_contents,
         new_contents,
+        ..
     } = derive_new_contents_from_chunks(path, chunks, fs, /*follow_symlinks*/ true, sandbox)
         .await?;
     let text_diff = TextDiff::from_lines(&original_contents, &new_contents);

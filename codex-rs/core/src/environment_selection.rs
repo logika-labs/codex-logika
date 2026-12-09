@@ -329,8 +329,10 @@ impl StartingTurnEnvironment {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "environments.wait_until_ready",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(environment_id = %self.selection.environment_id)
     )]
     pub(crate) async fn wait_until_ready(&self) -> Result<(), Arc<ExecServerError>> {
@@ -1059,11 +1061,15 @@ impl ThreadEnvironments {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "environments.resolve",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             environment_id = %selection.environment_id,
+            // logika: legacy[undeclared-attribute]
             remote = environment.is_remote(),
+            // logika: legacy[undeclared-attribute]
             configuration_pending = configuration_ready.is_some(),
         )
     )]
@@ -1211,10 +1217,13 @@ impl ThreadEnvironments {
 
     /// Applies the same startup policy to an already captured selection without adopting newer ones.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "environments.snapshot",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             environment_count = snapshot.environments.len(),
+            // logika: legacy[undeclared-attribute]
             non_blocking = non_blocking_snapshots,
         )
     )]

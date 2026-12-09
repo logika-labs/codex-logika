@@ -1703,8 +1703,11 @@ impl ThreadRequestProcessor {
                 ..start_options
             })
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.create_thread",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.create_thread",
+                // logika: legacy[undeclared-attribute]
                 thread_start.dynamic_tool_count = dynamic_tool_count,
             ))
             .await;
@@ -1745,7 +1748,9 @@ impl ThreadRequestProcessor {
         let config_snapshot = thread
             .config_snapshot()
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.config_snapshot",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.config_snapshot",
             ))
             .await;
@@ -1762,8 +1767,11 @@ impl ThreadRequestProcessor {
                 experimental_raw_events,
             )
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.attach_listener",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.attach_listener",
+                // logika: legacy[undeclared-attribute]
                 thread_start.experimental_raw_events = experimental_raw_events,
             ))
             .await,
@@ -1776,7 +1784,9 @@ impl ThreadRequestProcessor {
             .thread_watch_manager
             .upsert_thread_silently(&thread.id)
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.upsert_thread",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.upsert_thread",
             ))
             .await;
@@ -1786,7 +1796,9 @@ impl ThreadRequestProcessor {
                 .thread_watch_manager
                 .loaded_status_for_thread(&thread.id)
                 .instrument(tracing::info_span!(
+                    // logika: legacy[undeclared-span]
                     "app_server.thread_start.resolve_status",
+                    // logika: legacy[undeclared-attribute]
                     otel.name = "app_server.thread_start.resolve_status",
                 ))
                 .await,
@@ -1822,7 +1834,9 @@ impl ThreadRequestProcessor {
             .outgoing
             .send_response_with_thread_originator(request_id, response, thread_originator)
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.send_response",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.send_response",
             ))
             .await;
@@ -1831,7 +1845,9 @@ impl ThreadRequestProcessor {
             .outgoing
             .send_server_notification(ServerNotification::ThreadStarted(notif))
             .instrument(tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "app_server.thread_start.notify_started",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "app_server.thread_start.notify_started",
             ))
             .await;
@@ -3490,8 +3506,10 @@ impl ThreadRequestProcessor {
                     .await;
             }
             Ok(_) => {}
+            // logika: legacy[swallowed-exception]
             Err(ThreadStoreError::InvalidRequest { message })
                 if message == format!("no rollout found for thread id {thread_uuid}") => {}
+            // logika: legacy[swallowed-exception]
             Err(ThreadStoreError::ThreadNotFound { thread_id }) if thread_id == thread_uuid => {}
             Err(ThreadStoreError::InvalidRequest { message }) => {
                 return Err(invalid_request(message));
@@ -3970,8 +3988,10 @@ impl ThreadRequestProcessor {
                 })?;
                 return Ok(history.items);
             }
+            // logika: legacy[swallowed-exception]
             Err(ThreadStoreError::InvalidRequest { message })
                 if message == format!("no rollout found for thread id {thread_id}") => {}
+            // logika: legacy[swallowed-exception]
             Err(ThreadStoreError::ThreadNotFound {
                 thread_id: missing_thread_id,
             }) if missing_thread_id == thread_id => {}

@@ -49,6 +49,7 @@ pub fn daemon_log_attachments(codex_home: &Path) -> Vec<FeedbackAttachment> {
                     break;
                 }
                 Ok(_) => {}
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {}
                 Err(error) => {
                     tracing::warn!(filename, error_kind = ?error.kind(), "failed to read daemon feedback log; skipping attachment")

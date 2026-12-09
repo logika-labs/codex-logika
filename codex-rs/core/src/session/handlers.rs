@@ -1208,16 +1208,24 @@ pub(super) fn submission_dispatch_span(sub: &Submission) -> tracing::Span {
     let dispatch_span = match sub.op.as_protocol() {
         Some(Op::RealtimeConversationAudio(_)) => {
             debug_span!(
+                // logika: legacy[undeclared-span]
                 "submission_dispatch",
+                // logika: legacy[undeclared-attribute]
                 otel.name = span_name.as_str(),
+                // logika: legacy[undeclared-attribute]
                 submission.id = sub.id.as_str(),
+                // logika: legacy[undeclared-attribute]
                 codex.op = op_name
             )
         }
         _ => info_span!(
+            // logika: legacy[undeclared-span]
             "submission_dispatch",
+            // logika: legacy[undeclared-attribute]
             otel.name = span_name.as_str(),
+            // logika: legacy[undeclared-attribute]
             submission.id = sub.id.as_str(),
+            // logika: legacy[undeclared-attribute]
             codex.op = op_name
         ),
     };

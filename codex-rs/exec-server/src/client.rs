@@ -815,8 +815,11 @@ impl ExecServerClient {
                 // parent while measuring only the actual RPC as initialize_rpc.
                 let initialize_rpc_span = tracing::info_span!(
                     parent: &noise_context.span,
+                    // logika: legacy[undeclared-span]
                     "codex.exec_server.remote.initialize_rpc",
+                    // logika: legacy[undeclared-attribute]
                     otel.kind = "client",
+                    // logika: legacy[undeclared-attribute]
                     otel.name = "codex.exec_server.remote.initialize_rpc",
                 );
                 let response = rpc_client
@@ -1157,8 +1160,10 @@ impl ExecServerClient {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.process_start",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(process.id = trace_process_id(params.process_id.as_str())),
     )]
     pub(crate) async fn start_process(
@@ -2241,6 +2246,7 @@ mod tests {
         );
         let _subscriber_guard = tracing::subscriber::set_default(subscriber);
         tracing::callsite::rebuild_interest_cache();
+        // logika: legacy[undeclared-span]
         let parent_span = tracing::info_span!("process-start-parent");
         let expected_trace = codex_otel::span_w3c_trace_context(&parent_span)
             .expect("parent span should have trace context");

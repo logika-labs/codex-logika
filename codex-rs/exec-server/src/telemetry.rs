@@ -279,9 +279,13 @@ impl ExecServerTelemetry {
         // the spans without retaining the request span.
         let span = tracing::info_span!(
             parent: None,
+            // logika: legacy[undeclared-span]
             "codex.exec_server.process",
+            // logika: legacy[undeclared-attribute]
             otel.kind = "internal",
+            // logika: legacy[undeclared-attribute]
             process.id = process_id,
+            // logika: legacy[undeclared-attribute]
             result = tracing::field::Empty,
         );
         if let Some(parent) = parent {

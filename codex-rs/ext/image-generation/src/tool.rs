@@ -534,6 +534,7 @@ async fn save_image_generation_result(
                             "generated image destination already exists",
                         ));
                     }
+                    // logika: legacy[swallowed-exception]
                     Err(error) if error.kind() == io::ErrorKind::NotFound => {}
                     Err(error) => return Err(error),
                 }

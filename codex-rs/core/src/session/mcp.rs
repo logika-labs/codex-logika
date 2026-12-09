@@ -227,6 +227,7 @@ impl Session {
     }
 
     /// Publishes changed MCP state, waiting for any refresh already in progress.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.runtime.refresh_if_dirty", skip_all)]
     pub(crate) async fn refresh_mcp_if_dirty(self: &Arc<Self>) {
         self.refresh_mcp_if_dirty_with_discovery_v2(/*captured_executor_discovery_v2*/ None)
@@ -377,6 +378,7 @@ impl Session {
     }
 
     /// Refreshes Apps tools on the published thread runtime and returns that client's snapshot.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.runtime.apps_catalog_refresh", skip_all)]
     pub(crate) async fn refresh_codex_apps_tools(
         self: &Arc<Self>,
@@ -420,6 +422,7 @@ impl Session {
     }
 
     /// Wait outside the session permit so a superseded refresh can retry.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.runtime.apps_catalog_wait", skip_all)]
     pub(crate) async fn wait_for_apps_tool_refresh(&self) {
         self.mcp_refresh.apps_refreshes.wait().await;
@@ -488,8 +491,10 @@ impl Session {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "mcp.runtime.resolve_for_step",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(turn.id = %turn_context.sub_id)
     )]
     pub(super) async fn mcp_runtime_for_step(
@@ -602,8 +607,10 @@ impl Session {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "capability_roots.snapshot_for_step",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(root_count = resolved_roots.len())
     )]
     pub(crate) async fn executor_capability_discovery_for_step(
@@ -1328,6 +1335,7 @@ async fn review_guardian_mcp_elicitation(
         && let Some(traceparent) = request.traceparent.as_deref()
         && let Some(parent) = invocation.verified_callback_parent(traceparent)
     {
+        // logika: legacy[undeclared-span]
         let span = info_span!("guardian.mcp.elicitation");
         codex_otel::set_parent_from_context(&span, parent);
         span

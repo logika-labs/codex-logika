@@ -354,6 +354,7 @@ pub trait ThreadStore: Any + Send + Sync {
                         return Ok(meta);
                     }
                 }
+                // logika: legacy[swallowed-exception]
                 Err(ThreadStoreError::Unsupported { .. }) => {}
                 Err(err) => return Err(err),
             }

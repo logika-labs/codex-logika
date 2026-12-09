@@ -86,11 +86,14 @@ impl<T: HttpTransport> RealtimeCallClient<T> {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "realtime_call.create",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             http.method = "POST",
+            // logika: legacy[undeclared-attribute]
             api.path = "realtime/calls"
         )
     )]

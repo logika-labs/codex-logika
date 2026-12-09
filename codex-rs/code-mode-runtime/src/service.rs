@@ -408,13 +408,18 @@ struct ProtocolDelegate {
 
 impl runtime::SessionRuntimeDelegate for ProtocolDelegate {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode.runtime.invoke_tool",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             cell.id = %invocation.cell_id,
+            // logika: legacy[undeclared-attribute]
             runtime_tool_call_id = invocation.runtime_tool_call_id.as_str(),
+            // logika: legacy[undeclared-attribute]
             tool_name = invocation.tool_name.name.as_str(),
+            // logika: legacy[undeclared-attribute]
             tool_namespace = invocation.tool_name.namespace.as_deref(),
         )
     )]

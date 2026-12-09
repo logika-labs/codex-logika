@@ -76,6 +76,7 @@ pub(crate) fn build_grpc_tls_config(
 ///
 /// We use `reqwest::blocking::Client` because OTEL exporters run on dedicated
 /// OS threads that are not necessarily backed by tokio.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn build_http_client(
     tls: &OtelTlsConfig,
     timeout_var: &str,
@@ -176,8 +177,11 @@ pub(crate) fn configure_http_exporter<B: WithHttpConfig>(
     } else {
         None
     };
+    // opentelemetry-http 0.33 is built on reqwest 0.13, so the workspace's reqwest 0.12 blocking
+    // client no longer fits it: a custom TLS configuration goes through the runtime client too.
     if headers_helper.is_some()
         || account_factory.is_some()
+        || tls.is_some()
         || matches!(transport, HttpExporterTransport::Async)
     {
         builder = builder.with_http_client(build_async_http_client(
@@ -186,8 +190,6 @@ pub(crate) fn configure_http_exporter<B: WithHttpConfig>(
             timeout_var,
             headers_helper,
         )?);
-    } else if let Some(tls) = tls {
-        builder = builder.with_http_client(build_http_client(tls, timeout_var)?);
     }
 
     // Only the managed HTTP client can enforce the live policy on each request and redirect.

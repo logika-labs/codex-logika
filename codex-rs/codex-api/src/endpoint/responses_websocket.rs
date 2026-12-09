@@ -523,9 +523,11 @@ impl ResponsesWebsocketConnection {
 
     /// Gives the observer the serialized request before private tool results are attached.
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "responses_websocket.stream_request",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(transport = "responses_websocket", api.path = "/responses")
     )]
     pub async fn stream_request_with_observer(

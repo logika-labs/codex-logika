@@ -65,6 +65,7 @@ impl HostSkillsSnapshot {
     #[tracing::instrument(
         level = "trace",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(selected_skill_count = selected_skills.len())
     )]
     pub async fn load_skill_prompts(

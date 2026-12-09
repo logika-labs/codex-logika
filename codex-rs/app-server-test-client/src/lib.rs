@@ -1204,9 +1204,13 @@ async fn with_client<T>(
 ) -> Result<T> {
     let tracing = TestClientTracing::initialize(config_overrides).await?;
     let command_span = info_span!(
+        // logika: legacy[undeclared-span]
         "app_server_test_client.command",
+        // logika: legacy[undeclared-attribute]
         otel.kind = "client",
+        // logika: legacy[undeclared-attribute]
         otel.name = command_name,
+        // logika: legacy[undeclared-attribute]
         app_server_test_client.command = command_name,
     );
     let trace_summary = command_span.in_scope(|| TraceSummary::capture(tracing.traces_enabled));
@@ -1902,11 +1906,17 @@ impl CodexClient {
         T: DeserializeOwned,
     {
         let request_span = info_span!(
+            // logika: legacy[undeclared-span]
             "app_server_test_client.request",
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = method,
+            // logika: legacy[undeclared-attribute]
             rpc.system = "jsonrpc",
+            // logika: legacy[undeclared-attribute]
             rpc.method = method,
+            // logika: legacy[undeclared-attribute]
             rpc.request_id = ?request_id,
         );
         request_span.in_scope(|| {

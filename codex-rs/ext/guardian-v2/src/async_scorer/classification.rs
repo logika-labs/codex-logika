@@ -100,15 +100,21 @@ enum ClassificationOutcome {
 
 impl Classification {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "guardian_background_scoring",
         level = "debug",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             thread_id = %self.thread_id,
             turn_id = %self.turn_id,
+            // logika: legacy[undeclared-attribute]
             call_id = %self.call_id,
+            // logika: legacy[undeclared-attribute]
             tool_call_index = self.tool_call_index,
+            // logika: legacy[undeclared-attribute]
             context_mode = self.context_mode.as_str(),
+            // logika: legacy[undeclared-attribute]
             retained_conversation = true,
         )
     )]

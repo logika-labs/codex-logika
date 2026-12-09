@@ -25,12 +25,16 @@ const MAX_ENCRYPTED_CONTEXT_BYTES: usize = 40_000;
 
 /// Expands an MCP argument template against this hook event and invokes the configured tool.
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.hooks.mcp_tool",
     level = "trace",
     skip_all,
     fields(
+        // logika: legacy[undeclared-attribute]
         hook.server = server,
+        // logika: legacy[undeclared-attribute]
         hook.tool = tool,
+        // logika: legacy[undeclared-attribute]
         hook.timeout_sec = handler.timeout_sec,
     )
 )]

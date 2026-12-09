@@ -52,6 +52,7 @@ impl ApprovalReviewContributor for GuardianApprovalReviewer {
 }
 
 impl GuardianApprovalReviewer {
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(skip_all, fields(approval_id = input.approval_id))]
     async fn decide_request(
         &self,

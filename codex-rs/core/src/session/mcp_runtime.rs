@@ -131,7 +131,9 @@ impl Session {
             Some(self.mcp_elicitation_reviewer()),
         )
         .instrument(info_span!(
+            // logika: legacy[undeclared-span]
             "session_init.mcp_manager_init",
+            // logika: legacy[undeclared-attribute]
             otel.name = "session_init.mcp_manager_init",
         ))
         .await;
@@ -291,6 +293,7 @@ impl Session {
         discovered
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.runtime.refresh", skip_all)]
     pub(super) async fn publish_mcp_runtime(
         &self,

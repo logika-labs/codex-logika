@@ -411,6 +411,7 @@ impl UnifiedExecProcess {
                 managed.check_for_sandbox_denial().await?;
                 return Ok(managed);
             }
+            // logika: legacy[swallowed-exception]
             Err(TryRecvError::Empty) => {}
         }
 

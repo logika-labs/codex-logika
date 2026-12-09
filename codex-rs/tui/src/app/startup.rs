@@ -1548,6 +1548,7 @@ See the Codex keymap documentation for supported actions and examples."
                     match Box::pin(app.open_resume_picker_for_backends(tui, &mut backends)).await {
                         Ok(AppRunControl::Continue) => {}
                         Ok(AppRunControl::Exit(reason)) => break Ok(reason),
+                        // logika: legacy[swallowed-exception]
                         Err(err) if app.recover_transport_error(&err) => {}
                         Err(err) => break Err(err),
                     }

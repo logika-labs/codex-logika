@@ -97,6 +97,7 @@ pub(super) fn legacy_trust_path(
 fn migrate_legacy_trust(path: &AbsolutePathBuf, current_hash: &str) -> io::Result<String> {
     match fs::read_to_string(path) {
         Ok(baseline) => return Ok(baseline),
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
         Err(err) => return Err(err),
     }

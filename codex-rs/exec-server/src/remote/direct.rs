@@ -58,6 +58,7 @@ impl EnvironmentRegistryClient {
         let mut retry_attempt = 0;
         loop {
             match self.register_direct_environment(environment_id).await {
+                // logika: legacy[swallowed-exception]
                 Err(error) if is_policy_recoverable(&error, policy, &destination) => {}
                 result => return result,
             }
@@ -67,11 +68,15 @@ impl EnvironmentRegistryClient {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.register",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.register",
+            // logika: legacy[undeclared-attribute]
             result = tracing::field::Empty,
         )
     )]

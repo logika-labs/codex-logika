@@ -16,7 +16,7 @@ workspace = true
 arc-swap = { workspace = true }
 bytes = { workspace = true }
 codex-http-client = { workspace = true }
-opentelemetry-http = "0.31.0"
+opentelemetry-http = "0.33"
 chrono = { workspace = true }
 codex-utils-absolute-path = { workspace = true }
 codex-utils-stream-parser = { workspace = true }
@@ -27,6 +27,7 @@ codex-api = { workspace = true }
 codex-protocol = { workspace = true }
 eventsource-stream = { workspace = true }
 gethostname = { workspace = true }
+logika-otel = { workspace = true }
 opentelemetry = { workspace = true, features = ["logs", "metrics", "trace"] }
 opentelemetry-appender-tracing = { workspace = true }
 opentelemetry-otlp = { workspace = true, features = [
@@ -38,7 +39,7 @@ opentelemetry-otlp = { workspace = true, features = [
     "trace",
     "reqwest-blocking-client",
     "reqwest-rustls",
-    "tls",
+    "tls-ring",
     "tls-roots",
     "zstd-http",
 ]}

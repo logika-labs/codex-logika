@@ -173,6 +173,7 @@ impl GrpcCodeModeSessionProvider {
         Ok(session)
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "code_mode.grpc.open_binding", level = "info", skip_all)]
     async fn open_binding(
         &self,
@@ -193,6 +194,7 @@ impl GrpcCodeModeSessionProvider {
         let cell_execution_limits = (limits.max_yield_time_ms.is_some()
             || limits.max_heap_size_bytes.is_some())
         .then_some(limits);
+        // logika: legacy[undeclared-span]
         let open_session_span = tracing::info_span!("code_mode.grpc.open_session");
         let operation = "session opening";
         let (lease, first, route) = deadline::enforce(operation, Duration::ZERO, async {
@@ -311,7 +313,9 @@ impl GrpcCodeModeSessionProvider {
         inner.spawn_session_events(lease);
 
         let subscribe_span = tracing::info_span!(
+            // logika: legacy[undeclared-span]
             "code_mode.grpc.subscribe_to_tool_calls",
+            // logika: legacy[undeclared-attribute]
             session.id = %inner.id,
         );
         let mut request = inner.request(grpc::SubscribeToToolCallsRequest {

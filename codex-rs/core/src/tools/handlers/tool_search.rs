@@ -154,6 +154,7 @@ impl ToolSearchHandler {
     #[instrument(
         level = "trace",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(search_info_count = search_infos.len())
     )]
     pub(crate) fn new(
@@ -180,9 +181,11 @@ impl ToolSearchHandler {
 
 impl ToolSearchIndex {
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "tool_search.build_index",
         level = "trace",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(search_info_count = search_infos.len())
     )]
     fn new(search_infos: &[ToolSearchInfo]) -> Self {

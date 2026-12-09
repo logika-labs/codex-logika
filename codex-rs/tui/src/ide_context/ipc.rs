@@ -496,7 +496,9 @@ impl std::io::Read for UnixDeadlineStream {
         loop {
             self.wait_for_ready(libc::POLLIN)?;
             match self.stream.read(buf) {
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {}
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
                 result => return result,
             }
@@ -514,7 +516,9 @@ impl std::io::Write for UnixDeadlineStream {
         loop {
             self.wait_for_ready(libc::POLLOUT)?;
             match self.stream.write(buf) {
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {}
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
                 result => return result,
             }
@@ -753,6 +757,7 @@ fn read_exact_before_deadline<T: std::io::Read + ?Sized>(
             Ok(bytes_read) => {
                 read_so_far += bytes_read;
             }
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
             Err(error) => return Err(IdeContextError::Read(error)),
         }

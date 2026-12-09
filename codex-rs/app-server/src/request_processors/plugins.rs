@@ -707,6 +707,7 @@ impl PluginRequestProcessor {
                     remote_marketplaces.push(remote_marketplace);
                 }
                 Ok(None) => {}
+                // logika: legacy[swallowed-exception]
                 Err(RemotePluginCatalogError::UnsupportedAuthMode) => {}
                 Err(err) if explicit_marketplace_kinds => {
                     return Err(remote_plugin_catalog_error_to_jsonrpc(
@@ -714,6 +715,7 @@ impl PluginRequestProcessor {
                         "list OpenAI Curated remote plugin catalog",
                     ));
                 }
+                // logika: legacy[swallowed-exception]
                 Err(RemotePluginCatalogError::AuthRequired) => {}
                 Err(err) => {
                     warn!(
@@ -773,6 +775,7 @@ impl PluginRequestProcessor {
                         "list remote plugin catalog",
                     ));
                 }
+                // logika: legacy[swallowed-exception]
                 Err(
                     RemotePluginCatalogError::AuthRequired
                     | RemotePluginCatalogError::UnsupportedAuthMode,

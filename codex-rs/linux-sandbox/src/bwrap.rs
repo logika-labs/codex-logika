@@ -906,6 +906,7 @@ pub fn expand_unreadable_globs(
                     .push(glob);
             }
             Ok(_) => {}
+            // logika: legacy[swallowed-exception]
             Err(err)
                 if matches!(
                     err.kind(),

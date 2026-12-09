@@ -708,6 +708,7 @@ impl Session {
                 }
                 None => None,
             };
+            // logika: legacy[undeclared-attribute, undeclared-span]
             let thread_spawn_span = info_span!("thread_spawn", otel.name = "thread_spawn");
             if let Some(trace) = parent_trace.as_ref() {
                 let _ = set_parent_from_w3c_trace_context(&thread_spawn_span, trace);
@@ -1220,6 +1221,7 @@ impl Session {
         let session_for_loop = Arc::clone(&session);
         let session_loop_handle = tokio::spawn(Box::pin(storage_originator.scope(async move {
             submission_loop(session_for_loop, configured_config, rx_sub)
+                // logika: legacy[undeclared-attribute, undeclared-span]
                 .instrument(info_span!("session_loop", thread_id = %thread_id))
                 .await;
             if let Some(tree_teardown) = tree_teardown {
@@ -1364,6 +1366,7 @@ impl SessionIo {
         let session_loop_termination = self.session_loop_termination.clone();
         match self.submit(Op::Shutdown).await {
             Ok(_) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if matches!(err.details(), CodexErrorDetails::InternalAgentDied) => {}
             Err(err) => return Err(err),
         }
@@ -1479,9 +1482,11 @@ async fn thread_title_from_thread_store(
 }
 
 #[instrument(
+    // logika: legacy[undeclared-span]
     name = "tool_contributor.prepare_for_step",
     level = "info",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(contributor = contributor.trace_name())
 )]
 async fn prepare_tool_contributor_for_step(
@@ -1734,6 +1739,7 @@ impl Session {
     }
 
     /// Flush rollout writes and return the final durability-barrier result.
+    // logika: legacy[undeclared-span]
     #[instrument(name = "session.flush_rollout", level = "trace", skip_all)]
     pub(crate) async fn flush_rollout(&self) -> std::io::Result<()> {
         if let Some(live_thread) = self.live_thread() {
@@ -1844,6 +1850,7 @@ impl Session {
     #[tracing::instrument(
         level = "trace",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(connector_count = connector_ids.len())
     )]
     pub(crate) async fn merge_connector_selection(
@@ -2063,7 +2070,9 @@ impl Session {
         level = "trace",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             thread_id = %self.thread_id(),
+            // logika: legacy[undeclared-attribute]
             rollout_item_count = rollout_items.len()
         )
     )]
@@ -4720,6 +4729,7 @@ impl Session {
         clippy::await_holding_invalid_type,
         reason = "step settings and environments require active_turn then state; cloud snapshots require the catalog publication lock"
     )]
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "step_context.capture", level = "info", skip_all)]
     async fn capture_step_context_inner(
         self: &Arc<Self>,
@@ -5457,6 +5467,7 @@ impl Session {
         self.set_multi_agent_version_if_unset(selected)
     }
 
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(level = "trace", skip_all, fields(item_count = items.len()))]
     async fn send_raw_response_items(&self, sub_id: &str, items: &[ResponseItem]) {
         for item in items {
@@ -5796,6 +5807,7 @@ impl Session {
         .await
     }
 
+    // logika: legacy[undeclared-attribute, undeclared-span]
     #[tracing::instrument(name = "persist_rollout_items", level = "trace", skip_all, fields(item_count = items.len()))]
     async fn append_rollout_items(
         live_thread: Option<&LiveThread>,

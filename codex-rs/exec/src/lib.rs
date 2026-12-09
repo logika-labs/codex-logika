@@ -260,9 +260,13 @@ struct ManagedExecWorktree {
 
 fn exec_root_span() -> tracing::Span {
     info_span!(
+        // logika: legacy[undeclared-span]
         "codex.exec",
+        // logika: legacy[undeclared-attribute]
         otel.kind = "internal",
+        // logika: legacy[undeclared-attribute]
         thread.id = field::Empty,
+        // logika: legacy[undeclared-attribute]
         turn.id = field::Empty,
     )
 }

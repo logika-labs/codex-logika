@@ -221,9 +221,11 @@ impl HostSkillsService {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "skills_for_config",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(otel.name = "skills_for_config")
     )]
     async fn snapshot_for_config_with_project_markers(

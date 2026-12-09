@@ -404,6 +404,7 @@ fn reserve_windows_managed_listener(
                 }
                 return Ok(listener);
             }
+            // logika: legacy[swallowed-exception]
             Err(err)
                 if matches!(
                     err.kind(),

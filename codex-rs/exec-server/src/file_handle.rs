@@ -139,6 +139,7 @@ impl FileHandleManager {
                         ));
                     }
                     Ok(count) => position += count as u64,
+                    // logika: legacy[swallowed-exception]
                     Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                     Err(error) => return Err(error),
                 }
@@ -189,6 +190,7 @@ fn read_block_at(file: &File, offset: u64, len: usize) -> io::Result<FileReadBlo
         match read_file_at(file, &mut bytes[bytes_read..], read_offset) {
             Ok(0) => break,
             Ok(read) => bytes_read += read,
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
             Err(error) => return Err(error),
         }

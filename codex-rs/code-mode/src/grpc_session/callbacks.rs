@@ -164,12 +164,17 @@ impl SessionInner {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode.grpc.callback",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             session.id = %call.session_id,
+            // logika: legacy[undeclared-attribute]
             execution.id = %call.execution_id,
+            // logika: legacy[undeclared-attribute]
             cell.id = %call.cell_id,
+            // logika: legacy[undeclared-attribute]
             invocation.id = %call.invocation_id,
         )
     )]
@@ -274,11 +279,15 @@ impl SessionInner {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "code_mode.grpc.notify",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             session.id = %self.id,
+            // logika: legacy[undeclared-attribute]
             execution.id = %notification.execution_id,
+            // logika: legacy[undeclared-attribute]
             cell.id = %notification.cell_id,
         )
     )]

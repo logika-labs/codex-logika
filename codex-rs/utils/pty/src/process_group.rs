@@ -161,6 +161,7 @@ fn signal_process_group_with_member_fallback(
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "invalid process group ID"))?;
 
     match signal_group(process_group_id, signal) {
+        // logika: legacy[swallowed-exception]
         Err(error) if error.kind() == io::ErrorKind::PermissionDenied => {}
         result => return result,
     }
@@ -213,6 +214,7 @@ fn signal_process_group_with_member_fallback(
         match signal_member(process_id, signal) {
             Ok(delivered) => signalled |= delivered,
             Err(error) if first_error.is_none() => first_error = Some(error),
+            // logika: legacy[swallowed-exception]
             Err(_) => {}
         }
     }

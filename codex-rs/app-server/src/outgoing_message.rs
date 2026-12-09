@@ -1658,6 +1658,7 @@ mod tests {
             .register_request_context(RequestContext::new(
                 request_id.clone(),
                 "thread/start",
+                // logika: legacy[undeclared-attribute, undeclared-span]
                 tracing::info_span!("app_server.request", rpc.method = "thread/start"),
                 /*parent_trace*/ None,
             ))
@@ -1843,6 +1844,7 @@ mod tests {
             .register_request_context(RequestContext::new(
                 closed_connection_request,
                 "turn/interrupt",
+                // logika: legacy[undeclared-attribute, undeclared-span]
                 tracing::info_span!("app_server.request", rpc.method = "turn/interrupt"),
                 /*parent_trace*/ None,
             ))
@@ -1851,6 +1853,7 @@ mod tests {
             .register_request_context(RequestContext::new(
                 open_connection_request,
                 "turn/start",
+                // logika: legacy[undeclared-attribute, undeclared-span]
                 tracing::info_span!("app_server.request", rpc.method = "turn/start"),
                 /*parent_trace*/ None,
             ))

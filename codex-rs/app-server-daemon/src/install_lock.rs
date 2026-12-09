@@ -59,6 +59,7 @@ pub(crate) async fn acquire_install_lock(root: &Path) -> Result<InstallLock> {
                                 _directory_owner: Some(owner),
                             });
                         }
+                        // logika: legacy[swallowed-exception]
                         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
                         Err(error) => {
                             return Err(error)
@@ -125,6 +126,7 @@ pub(crate) async fn acquire_install_lock(root: &Path) -> Result<InstallLock> {
                     _directory_owner: None,
                 });
             }
+            // logika: legacy[swallowed-exception]
             Err(error)
                 if error.kind() == std::io::ErrorKind::WouldBlock
                     || cfg!(windows)

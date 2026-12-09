@@ -1,6 +1,7 @@
 pub mod auth_storage;
 pub(crate) mod config;
 mod events;
+mod logika;
 pub(crate) mod metrics;
 pub(crate) mod provider;
 pub(crate) mod trace_context;

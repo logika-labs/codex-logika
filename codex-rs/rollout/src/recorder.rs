@@ -996,6 +996,8 @@ impl RolloutRecorder {
                     rollout_path: path,
                     ordinal_state,
                     last_logged_error: None,
+                    items_queued: 0,
+                    items_written: 0,
                 }
             }
             RolloutRecorderParams::Resume { path } => {
@@ -1013,6 +1015,8 @@ impl RolloutRecorder {
                     rollout_path: path,
                     ordinal_state,
                     last_logged_error: None,
+                    items_queued: 0,
+                    items_written: 0,
                 }
             }
         };
@@ -1756,10 +1760,14 @@ struct RolloutWriterState {
     rollout_path: PathBuf,
     ordinal_state: RolloutOrdinalState,
     last_logged_error: Option<String>,
+    /// Items handed to the writer, and items it wrote to the file, over its life.
+    items_queued: u64,
+    items_written: u64,
 }
 
 impl RolloutWriterState {
     fn add_items(&mut self, items: Vec<RolloutItem>) {
+        self.items_queued += items.len() as u64;
         self.realtime_sync_pending |= items
             .iter()
             .any(|item| item.realtime_observed_at_ms().is_some());
@@ -1923,6 +1931,7 @@ impl RolloutWriterState {
 
         if written_count > 0 {
             self.pending_items.drain(..written_count);
+            self.items_written += written_count as u64;
         }
 
         write_result
@@ -1933,6 +1942,8 @@ async fn rollout_writer(
     mut state: RolloutWriterState,
     mut rx: mpsc::Receiver<RolloutCmd>,
 ) -> std::io::Result<()> {
+    // The writer ends on a shutdown, a discard, or its recorder dropped without either.
+    let mut requested = "dropped";
     // Process rollout commands
     while let Some(cmd) = rx.recv().await {
         match cmd {
@@ -1956,11 +1967,13 @@ async fn rollout_writer(
             }
             RolloutCmd::Discard { ack } => {
                 let _ = ack.send(());
+                requested = "discard";
                 break;
             }
             RolloutCmd::Shutdown { ack } => match state.shutdown().await {
                 Ok(()) => {
                     let _ = ack.send(Ok(()));
+                    requested = "shutdown";
                     break;
                 }
                 Err(err) => {
@@ -1969,6 +1982,18 @@ async fn rollout_writer(
             },
         }
     }
+    drop(tracing::info_span!(
+        "rollout_close",
+        rollout_file = %state
+            .rollout_path
+            .file_name()
+            .map(|name| name.to_string_lossy())
+            .unwrap_or_default(),
+        requested,
+        items_queued = state.items_queued as i64,
+        items_written = state.items_written as i64,
+        items_pending = state.pending_items.len() as i64,
+    ));
 
     Ok(())
 }

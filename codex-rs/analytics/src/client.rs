@@ -93,6 +93,9 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio::sync::oneshot;
 
+/// This fork sends no analytics to OpenAI: the queue is never built, whatever the config says.
+const ANALYTICS_DISABLED: bool = true;
+
 const ANALYTICS_EVENTS_QUEUE_SIZE: usize = 256;
 const ANALYTICS_EVENTS_TIMEOUT: Duration = Duration::from_secs(10);
 // Covers two sequential POSTs plus queue/barrier scheduling; additional queued sends remain best-effort.
@@ -403,7 +406,7 @@ impl AnalyticsEventsClient {
         let destination =
             AnalyticsEventsDestination::from_base_url(base_url.into(), HeaderMap::new());
         Self {
-            queue: (analytics_enabled != Some(false)).then(|| {
+            queue: (!ANALYTICS_DISABLED && analytics_enabled != Some(false)).then(|| {
                 AnalyticsEventsQueue::new(
                     auth_manager,
                     destination,
@@ -432,7 +435,7 @@ impl AnalyticsEventsClient {
         });
         let destination = AnalyticsEventsDestination::from_base_url(base_url, api_key_headers);
         Self {
-            queue: (analytics_enabled != Some(false)).then(|| {
+            queue: (!ANALYTICS_DISABLED && analytics_enabled != Some(false)).then(|| {
                 AnalyticsEventsQueue::new(
                     Arc::clone(&auth_manager),
                     destination,

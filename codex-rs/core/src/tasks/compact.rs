@@ -33,9 +33,13 @@ impl SessionTask for CompactTask {
     ) -> SessionTaskResult {
         let _profile_guard = ctx.turn_timing_state.begin_compaction();
         let _compaction_span = tracing::trace_span!(
+            // logika: legacy[undeclared-span]
             "codex.compaction",
+            // logika: legacy[undeclared-attribute]
             codex.turn.phase = "compaction",
+            // logika: legacy[undeclared-attribute]
             conversation.id = %session.thread_id,
+            // logika: legacy[undeclared-attribute]
             turn.id = %ctx.sub_id,
         );
         // Preparation errors must reach the task runner, which reports them to the client.

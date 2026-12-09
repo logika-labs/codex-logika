@@ -28,6 +28,7 @@ impl LocalAgentControl {
             match live_thread.flush().await {
                 Ok(()) => {}
                 // Flush can also report missing metadata while a writer is still live.
+                // logika: legacy[swallowed-exception]
                 Err(ThreadStoreError::ThreadNotFound { thread_id })
                     if thread_id == agent_id
                         && (matches!(
@@ -189,6 +190,7 @@ impl LocalAgentControl {
             };
             match self.shutdown_live_thread(&state, &thread).await {
                 Ok(_) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err)
                     if matches!(
                         err.details(),

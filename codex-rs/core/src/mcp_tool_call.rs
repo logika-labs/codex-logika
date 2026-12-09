@@ -850,28 +850,51 @@ fn mcp_tool_call_span(
         None => "",
     };
     let span = tracing::info_span!(
+        // logika: legacy[undeclared-span]
         "mcp.tools.call",
+        // logika: legacy[undeclared-attribute]
         otel.kind = "client",
+        // logika: legacy[undeclared-attribute]
         rpc.system = "jsonrpc",
+        // logika: legacy[undeclared-attribute]
         rpc.method = "tools/call",
+        // logika: legacy[undeclared-attribute]
         mcp.server.name = fields.server_name,
+        // logika: legacy[undeclared-attribute]
         mcp.server.origin = fields.server_origin.unwrap_or(""),
+        // logika: legacy[undeclared-attribute]
         mcp.transport = transport,
+        // logika: legacy[undeclared-attribute]
         mcp.connector.id = fields.connector_id.unwrap_or(""),
+        // logika: legacy[undeclared-attribute]
         mcp.connector.name = fields.connector_name.unwrap_or(""),
+        // logika: legacy[undeclared-attribute]
         tool.name = fields.tool_name,
+        // logika: legacy[undeclared-attribute]
         tool.call_id = fields.call_id,
+        // logika: legacy[undeclared-attribute]
         conversation.id = %session.thread_id,
+        // logika: legacy[undeclared-attribute]
         session.id = %session.thread_id,
+        // logika: legacy[undeclared-attribute]
         turn.id = turn_context.sub_id.as_str(),
+        // logika: legacy[undeclared-attribute]
         server.address = Empty,
+        // logika: legacy[undeclared-attribute]
         server.port = Empty,
+        // logika: legacy[undeclared-attribute]
         codex.mcp.target.id = Empty,
+        // logika: legacy[undeclared-attribute]
         codex.mcp.server_user_flow.triggered = Empty,
+        // logika: legacy[undeclared-attribute]
         error.type = Empty,
+        // logika: legacy[undeclared-attribute]
         codex.mcp.error.code = Empty,
+        // logika: legacy[undeclared-attribute]
         codex.mcp.call.outcome = Empty,
+        // logika: legacy[undeclared-attribute]
         rpc.jsonrpc.error_code = Empty,
+        // logika: legacy[undeclared-attribute]
         otel.status_code = Empty,
     );
     record_server_fields(&span, fields.server_origin);

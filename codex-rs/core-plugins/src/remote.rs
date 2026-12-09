@@ -1177,6 +1177,7 @@ pub fn invalidate_cached_remote_plugin_catalog_scopes(
 }
 
 #[instrument(
+    // logika: legacy[undeclared-span]
     name = "plugins.recommendations.fetch_catalog",
     level = "info",
     skip_all

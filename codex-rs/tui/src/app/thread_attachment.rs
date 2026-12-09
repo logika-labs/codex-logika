@@ -256,6 +256,7 @@ pub(super) async fn prepare(
                 .await
             {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if App::can_fallback_from_include_turns_error(&err) => {}
                 Err(err) => return Err(err),
             }

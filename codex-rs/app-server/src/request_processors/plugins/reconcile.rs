@@ -11,6 +11,7 @@ use codex_app_server_protocol::PluginReconcileResponse;
 use codex_core_plugins::remote::RemotePluginShareDiscoverability;
 
 impl PluginRequestProcessor {
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(level = "debug", skip_all, fields(reason = ?params.reason))]
     pub(crate) async fn plugin_reconcile(
         &self,

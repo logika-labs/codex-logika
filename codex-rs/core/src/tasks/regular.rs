@@ -89,6 +89,7 @@ impl SessionTask for RegularTask {
             sess.consume_startup_prewarm_for_regular_turn(&cancellation_token)
                 .await
         }
+        // logika: legacy[undeclared-span]
         .instrument(trace_span!("regular_task.prepare_run_turn"))
         .await;
         let prewarmed_client_session = match prewarmed_client_session {
@@ -147,8 +148,11 @@ impl RegularTask {
     ) -> BoxFuture<'static, SessionTaskResult> {
         Box::pin(async move {
             let run_turn_span = trace_span!(
+                // logika: legacy[undeclared-span]
                 "run_turn",
+                // logika: legacy[undeclared-attribute]
                 conversation.id = %sess.thread_id,
+                // logika: legacy[undeclared-attribute]
                 turn.id = %ctx.sub_id,
             );
             loop {

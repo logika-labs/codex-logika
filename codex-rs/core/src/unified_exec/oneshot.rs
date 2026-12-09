@@ -33,14 +33,19 @@ impl Completion<'_> {
 
 impl UnifiedExecProcessManager {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "unified_exec.exec_command",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             conversation.id = %context.session.thread_id,
             turn_id = trace_id(&context.step_context.turn.sub_id),
+            // logika: legacy[undeclared-attribute]
             call_id = trace_id(&context.call_id),
+            // logika: legacy[undeclared-attribute]
             unified_exec_process_id = request.process_id,
+            // logika: legacy[undeclared-attribute]
             mode = "oneshot",
             outcome = tracing::field::Empty,
         )

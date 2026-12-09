@@ -484,6 +484,7 @@ where
 }
 
 impl<C> SkillsExtension<C> {
+    // logika: legacy[undeclared-attribute]
     #[tracing::instrument(level = "trace", skip_all, fields(package = %source.package.0))]
     async fn read_main_prompt(
         &self,

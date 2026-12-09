@@ -617,6 +617,7 @@ impl ExecServerClient {
         .await
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "codex.exec_server.remote.noise.connect", skip_all)]
     async fn open_initial_noise_rendezvous_connection(
         provider: &dyn NoiseRendezvousConnectProvider,
@@ -753,10 +754,13 @@ impl ExecServerClient {
     /// retained [`NoiseRendezvousConnectProvider`] so recovery can fetch a fresh
     /// bundle for each reconnect.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.harness.connect",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.harness.connect",
         )
     )]
@@ -781,12 +785,17 @@ impl ExecServerClient {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.noise.websocket_connect",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.noise.websocket_connect",
+            // logika: legacy[undeclared-attribute]
             environment_id = %args.bundle.environment_id,
+            // logika: legacy[undeclared-attribute]
             executor_registration_id = %args.bundle.executor_registration_id,
         )
     )]
@@ -898,11 +907,14 @@ impl ExecServerClient {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.noise.handshake",
         skip_all,
         parent = initialize_span,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.noise.handshake",
         )
     )]
@@ -949,9 +961,13 @@ impl ExecServerClient {
         let noise_context = NoiseInitializeContext {
             executor_registration_id: connection.executor_registration_id.clone(),
             span: tracing::info_span!(
+                // logika: legacy[undeclared-span]
                 "codex.exec_server.request",
+                // logika: legacy[undeclared-attribute]
                 otel.kind = "client",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "initialize",
+                // logika: legacy[undeclared-attribute]
                 method = "initialize",
             ),
             timeout_for_error: initialize_timeout,

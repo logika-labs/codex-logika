@@ -150,12 +150,14 @@ pub struct PastedImageInfo {
 /// Read the first clipboard image and encode it as a PNG attachment.
 #[cfg(not(target_os = "android"))]
 pub fn paste_image_as_png() -> Result<(Vec<u8>, PastedImageInfo), PasteImageError> {
+    // logika: legacy[undeclared-span]
     let _span = tracing::debug_span!("paste_image_as_png").entered();
     tracing::debug!("attempting clipboard image read");
     let mut clipboard = arboard::Clipboard::new()
         .map_err(|e| PasteImageError::ClipboardUnavailable(e.to_string()))?;
     let image = read_clipboard_image(&mut clipboard)?;
 
+    // logika: legacy[undeclared-attribute, undeclared-span]
     let span = tracing::debug_span!("encode_image", byte_length = tracing::field::Empty).entered();
     let mut png = std::io::Cursor::new(Vec::new());
     image
@@ -198,6 +200,7 @@ fn read_clipboard_image(
         return result;
     }
 
+    // logika: legacy[undeclared-span]
     let _span = tracing::debug_span!("get_image").entered();
     let bitmap = clipboard.get_image().map_err(|e| {
         // X11 owners such as xclip can answer a PNG request with a text type,

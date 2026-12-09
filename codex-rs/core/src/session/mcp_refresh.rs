@@ -103,8 +103,10 @@ impl McpRefresh {
         &self,
         operation: &'static str,
     ) -> Result<McpRefreshPermit<'_>, AcquireError> {
+        // logika: legacy[undeclared-attribute, undeclared-span]
         let wait = tracing::info_span!("mcp.runtime.refresh_wait", mcp.refresh.gate_id = %self.gate_id, mcp.refresh.operation = operation);
         let permit = self.gate.acquire().instrument(wait).await?;
+        // logika: legacy[undeclared-attribute, undeclared-span]
         let hold = tracing::info_span!("mcp.runtime.refresh_hold", mcp.refresh.gate_id = %self.gate_id, mcp.refresh.operation = operation);
         Ok(McpRefreshPermit {
             _hold: hold,

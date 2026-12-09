@@ -96,7 +96,9 @@ impl OAuthPersistor {
         level = "debug",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             server_name = %self.inner.server_name,
+            // logika: legacy[undeclared-attribute]
             refresh_reason = "expiry",
         ),
         err

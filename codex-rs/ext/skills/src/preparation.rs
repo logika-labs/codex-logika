@@ -82,6 +82,7 @@ async fn discover_executor_catalog(
         .await
 }
 
+// logika: legacy[undeclared-span]
 #[tracing::instrument(name = "skills.host.discover_catalog", skip_all)]
 async fn discover_host_catalog(
     providers: &SkillProviders,

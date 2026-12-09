@@ -296,6 +296,7 @@ pub(super) fn prepare_capture_file(path: &Path) -> Result<()> {
     }
     match fs::remove_file(path) {
         Ok(()) => {}
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
         Err(err) => {
             return Err(err)
@@ -310,6 +311,7 @@ pub(super) fn wait_until_capture_is_ready(path: &Path) -> Result<()> {
     loop {
         match fs::metadata(path) {
             Ok(_) => return Ok(()),
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == io::ErrorKind::NotFound => {}
             Err(err) => {
                 return Err(err)

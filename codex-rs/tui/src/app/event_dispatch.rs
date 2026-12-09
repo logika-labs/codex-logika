@@ -3927,6 +3927,7 @@ impl App {
                     match path {
                         Ok(path) => Box::pin(self.open_resolved_document(tui, app_server, source, original_path, path, location, focus)).await?,
                         Err(error) if focus => self.chat_widget.add_error_message(format!("Could not open {original_path}: {error}")),
+                        // logika: legacy[swallowed-exception]
                         Err(_) => {}
                     }
                 }

@@ -306,16 +306,26 @@ impl ToolCallRuntime {
 
         // Code-mode callbacks can resume outside the turn's local span ancestry.
         let dispatch_span = trace_span!(
+            // logika: legacy[undeclared-span]
             "dispatch_tool_call_with_code_mode_result",
+            // logika: legacy[undeclared-attribute]
             otel.name = %call.tool_name,
+            // logika: legacy[undeclared-attribute]
             tool_name = %call.tool_name,
+            // logika: legacy[undeclared-attribute]
             thread.id = %session.thread_id,
+            // logika: legacy[undeclared-attribute]
             conversation.id = %session.thread_id,
+            // logika: legacy[undeclared-attribute]
             turn.id = %turn.sub_id,
             turn_id = %turn.sub_id,
+            // logika: legacy[undeclared-attribute]
             tool_source = trace_source.as_str(),
+            // logika: legacy[undeclared-attribute]
             call_id = call.call_id.as_str(),
+            // logika: legacy[undeclared-attribute]
             codex.tool.phase = "dispatch",
+            // logika: legacy[undeclared-attribute]
             aborted = false,
         );
         let abort_dispatch_span = dispatch_span.clone();
@@ -336,6 +346,7 @@ impl ToolCallRuntime {
                         && let Some(readiness) = tool_runtime.wait_until_ready(&session)
                     {
                         readiness
+                            // logika: legacy[undeclared-span]
                             .instrument(trace_span!("tool_dispatch.wait_until_ready"))
                             .await;
                     }
@@ -344,12 +355,14 @@ impl ToolCallRuntime {
                     let guard = if supports_parallel {
                         Either::Left(
                             lock.read()
+                                // logika: legacy[undeclared-span]
                                 .instrument(trace_span!("tool_dispatch.parallel_lock"))
                                 .await,
                         )
                     } else {
                         Either::Right(
                             lock.write()
+                                // logika: legacy[undeclared-span]
                                 .instrument(trace_span!("tool_dispatch.exclusive_lock"))
                                 .await,
                         )

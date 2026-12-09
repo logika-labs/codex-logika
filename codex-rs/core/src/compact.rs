@@ -63,6 +63,7 @@ use codex_rollout_trace::InferenceTraceContext;
 use codex_user_input::LocalImagePreparation;
 use codex_user_input::ResolvedUserInput;
 use codex_utils_output_truncation::approx_token_count;
+use tracing::Instrument;
 use tracing::error;
 
 pub use codex_prompts::SUMMARIZATION_PROMPT;
@@ -214,6 +215,16 @@ async fn run_compact_task_inner(
             return Err(error);
         }
     }
+    let span = tracing::info_span!(
+        "compaction",
+        turn_id = %turn_context.sub_id,
+        phase = ?phase,
+        trigger = ?trigger,
+        // logika: ignore[undeclared-attribute] -- tracing-opentelemetry reads otel.status_* as the span status, not as attributes
+        otel.status_code = tracing::field::Empty,
+        // logika: ignore[undeclared-attribute] -- the span status description, not an attribute
+        otel.status_description = tracing::field::Empty,
+    );
     let result = run_compact_task_inner_impl(
         Arc::clone(&sess),
         step_context,
@@ -222,7 +233,15 @@ async fn run_compact_task_inner(
         world_state,
         compaction_metadata,
     )
+    .instrument(span.clone())
     .await;
+    if let Err(err) = &result
+        && !crate::tasks::ends_turn_as_interrupted(err)
+    {
+        span.record("otel.status_code", "ERROR");
+        span.record("otel.status_description", err.to_string());
+    }
+    drop(span);
     let status = compaction_status_from_result(&result);
     let codex_error = result.as_ref().err();
     if result.is_ok() {
@@ -451,6 +470,14 @@ async fn run_compact_task_inner_impl(
     let (prefix, context) = split_prefix_updates(updates);
     let new_history =
         assemble_compaction_history(new_history, prefix, merge_world_state_updates(context));
+    drop(tracing::info_span!(
+        "compaction.replaced",
+        summary_chars = summary_suffix.trim().chars().count() as i64,
+        user_messages_before =
+            annotated_user_messages(history_snapshot.annotated_items()).count() as i64,
+        user_messages_kept = annotated_user_messages(&new_history).count() as i64,
+        replacement_items = new_history.len() as i64,
+    ));
     if defer_start {
         sess.emit_turn_item_started(&turn_context, &compaction_item)
             .await;

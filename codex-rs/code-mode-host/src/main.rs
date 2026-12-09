@@ -66,7 +66,9 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
         tracing::info!("codex-code-mode-host OTEL trace websocket listening on ws://{listen_addr}");
     }
     tracing::info_span!(
+        // logika: legacy[undeclared-span]
         "code_mode_host.startup",
+        // logika: legacy[undeclared-attribute]
         otel.name = "code_mode_host.startup"
     )
     .in_scope(|| {});

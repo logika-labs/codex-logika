@@ -49,6 +49,7 @@ pub(super) enum PluginMcpProviderError {
 
 impl PluginMcpProvider {
     /// Returns MCP servers declared by `plugin`, bound to its environment.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.plugin.servers.load", skip_all)]
     pub(super) async fn load(
         &self,

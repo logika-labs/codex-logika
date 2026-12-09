@@ -90,6 +90,7 @@ impl SessionStartupPrewarmHandle {
         let _ = self.task.await;
     }
 
+    // logika: legacy[undeclared-span]
     #[instrument(name = "startup_prewarm.resolve", level = "info", skip_all)]
     async fn resolve(
         self,
@@ -272,9 +273,13 @@ impl Session {
         let startup_prewarm_session = Arc::clone(self);
         let input_label = input.as_str();
         let prewarm_span = info_span!(
+            // logika: legacy[undeclared-span]
             "startup_prewarm",
+            // logika: legacy[undeclared-attribute]
             otel.name = "startup_prewarm",
+            // logika: legacy[undeclared-attribute]
             thread.id = %self.thread_id(),
+            // logika: legacy[undeclared-attribute]
             prewarm.input = input_label,
         );
         // Capture before or_current() can substitute the startup request span.

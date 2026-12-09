@@ -88,9 +88,13 @@ impl SessionInner {
         }
         let execution_id = Uuid::new_v4().to_string();
         let execute_span = tracing::info_span!(
+            // logika: legacy[undeclared-span]
             "code_mode.grpc.execute",
+            // logika: legacy[undeclared-attribute]
             otel.name = "code_mode.grpc.execute",
+            // logika: legacy[undeclared-attribute]
             execution.id = %execution_id,
+            // logika: legacy[undeclared-attribute]
             call_id = %request.tool_call_id,
         );
         let trace = codex_otel::span_w3c_trace_context(&execute_span);

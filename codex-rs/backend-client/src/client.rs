@@ -489,6 +489,7 @@ impl Client {
                     .is_some_and(|error| {
                         error.is_connect() || error.is_timeout() || error.is_request()
                     }) => {}
+            // logika: legacy[swallowed-exception]
             Err(_) => {}
             Ok(response) => return response,
         }

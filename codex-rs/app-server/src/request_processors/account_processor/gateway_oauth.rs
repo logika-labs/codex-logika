@@ -152,6 +152,7 @@ impl AccountRequestProcessor {
             };
             match credentials {
                 Ok(_) => return Ok(GatewayOAuthLoginResponse { prompt: None }),
+                // logika: legacy[swallowed-exception]
                 Err(err)
                     if matches!(
                         err.get_ref()

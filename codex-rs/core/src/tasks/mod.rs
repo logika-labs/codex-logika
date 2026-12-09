@@ -443,18 +443,31 @@ impl Session {
         // full task lifecycle after the submission dispatch span ends.
         let reasoning_effort = turn_context.effective_reasoning_effort_for_tracing();
         let task_span = info_span!(
+            // logika: legacy[undeclared-span]
             "turn",
+            // logika: legacy[undeclared-attribute]
             otel.name = span_name,
+            // logika: legacy[undeclared-attribute]
             thread.id = %self.thread_id,
+            // logika: legacy[undeclared-attribute]
             turn.id = %turn_context.sub_id,
+            // logika: legacy[undeclared-attribute]
             model = %turn_context.model_info().slug,
+            // logika: legacy[undeclared-attribute]
             codex.turn.reasoning_effort = %reasoning_effort,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.cached_input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.cache_write_input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.non_cached_input_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.output_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.reasoning_output_tokens = field::Empty,
+            // logika: legacy[undeclared-attribute]
             codex.turn.token_usage.total_tokens = field::Empty,
         );
         let storage_originator = AuthStorageOriginator::from_client_name(&turn_context.originator);
@@ -487,6 +500,7 @@ impl Session {
                         input,
                         task_cancellation_token.child_token(),
                     )
+                    // logika: legacy[undeclared-span]
                     .instrument(trace_span!("session_task.run"))
                     .await
             }.await;

@@ -41,8 +41,10 @@ pub enum CapabilityDiscoveryError {
 /// Product parsing and policy intentionally remain with the caller. This operation owns the
 /// filesystem-expensive portion: bounded traversal, recognized-file selection, and reads.
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "capability_roots.discover_v1",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(root_count = params.roots.len())
 )]
 pub async fn discover_capability_roots(

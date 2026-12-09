@@ -59,6 +59,10 @@ pub(super) async fn send_envelope(
     deadline: Instant,
     rate_limited: &mut bool,
 ) -> Result<StatusCode> {
+    // This fork never uploads feedback to OpenAI's Sentry project.
+    if crate::report_upload::FEEDBACK_UPLOAD_DISABLED {
+        anyhow::bail!("feedback upload is disabled in this build");
+    }
     let body = Bytes::from(body);
     // Retain the exact request bytes for at most two diagnostic retries. Never replay the core.
     let mut retry_delays = [250, 500].map(Duration::from_millis).into_iter();

@@ -110,6 +110,7 @@ impl Session {
         state.history.has_tool_declarations()
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "world_state.build", level = "info", skip_all)]
     pub(crate) async fn build_world_state_for_step(
         &self,

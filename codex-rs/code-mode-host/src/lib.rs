@@ -58,9 +58,11 @@ pub async fn run_main(listen_url: &str) -> Result<()> {
 
 /// Opens each session on the configured transport with the supplied tool helpers.
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "code_mode_host.run_main",
     level = "info",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(otel.name = "code_mode_host.run_main")
 )]
 pub async fn run_main_with_tool_preloads(

@@ -83,6 +83,7 @@ impl PidBackend {
                 }
                 match fs::remove_file(&ready).await {
                     Ok(()) => return Ok(()),
+                    // logika: legacy[swallowed-exception]
                     Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                     Err(err) => return Err(err.into()),
                 }

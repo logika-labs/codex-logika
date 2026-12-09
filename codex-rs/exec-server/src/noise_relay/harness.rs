@@ -117,6 +117,7 @@ where
     let (incoming_tx, incoming_rx) = mpsc::channel(CHANNEL_CAPACITY);
     let (disconnected_tx, disconnected_rx) = watch::channel(false);
     let (handshake_ready_tx, handshake_ready_rx) = oneshot::channel();
+    // logika: legacy[undeclared-attribute, undeclared-span]
     let stream_span = tracing::debug_span!("noise_relay.stream", noise_side = "harness", stream_id);
     debug!(
         environment_id,

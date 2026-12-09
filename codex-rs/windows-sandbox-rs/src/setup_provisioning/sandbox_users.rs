@@ -401,6 +401,7 @@ pub(super) fn prepare_setup_marker(
     let marker_path = sandbox_dir(codex_home).join("setup_marker.json");
     match std::fs::remove_file(&marker_path) {
         Ok(()) => {}
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(err) => {
             return Err(anyhow::Error::new(SetupFailure::new(

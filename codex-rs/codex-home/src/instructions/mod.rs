@@ -37,6 +37,7 @@ impl CodexHomeUserInstructionsProvider {
         }
     }
 
+    // logika: legacy[undeclared-attribute, undeclared-span]
     #[tracing::instrument(name = "instructions.load", skip_all, fields(provider = "global"))]
     async fn load_from_codex_home(&self) -> LoadedUserInstructions {
         let mut warnings = Vec::new();

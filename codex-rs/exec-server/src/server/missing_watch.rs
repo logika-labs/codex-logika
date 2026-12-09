@@ -161,6 +161,7 @@ fn watch_missing(
                     .map_err(io::Error::other)?;
             }
             Ok(_) => return Ok(None),
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
             Err(error) => return Err(error),
         }
@@ -168,6 +169,7 @@ fn watch_missing(
     for path in missing {
         match std::fs::symlink_metadata(path) {
             Ok(_) => return Ok(None),
+            // logika: legacy[swallowed-exception]
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
             Err(error) => return Err(error),
         }

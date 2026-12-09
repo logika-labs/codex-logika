@@ -116,6 +116,7 @@ fn remove_stale_staging_dirs(install_root: &Path, now: SystemTime) -> io::Result
         match is_abandoned_staging_dir(&entry, &prefix, now) {
             Ok(true) => abandoned.push(path),
             Ok(false) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == io::ErrorKind::NotFound => {}
             Err(err) => {
                 warn!(path = %path.display(), "failed to inspect marketplace staging directory: {err}");

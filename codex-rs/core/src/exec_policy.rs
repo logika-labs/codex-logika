@@ -420,7 +420,13 @@ impl ExecPolicyManager {
             None
         };
 
-        match evaluation.decision {
+        let forbidden_rule_matched = evaluation.matched_rules.iter().any(|rule_match| {
+            is_policy_match(rule_match) && rule_match.decision() == Decision::Forbidden
+        });
+        let allow_rule_matched = evaluation.matched_rules.iter().any(|rule_match| {
+            is_policy_match(rule_match) && rule_match.decision() == Decision::Allow
+        });
+        let requirement = match evaluation.decision {
             Decision::Forbidden => ExecApprovalRequirement::Forbidden {
                 reason: derive_forbidden_reason(
                     command,
@@ -513,7 +519,24 @@ impl ExecPolicyManager {
                     None
                 },
             },
-        }
+        };
+        let (outcome, bypass_sandbox) = match &requirement {
+            ExecApprovalRequirement::Skip { bypass_sandbox, .. } => ("run", *bypass_sandbox),
+            ExecApprovalRequirement::NeedsApproval { .. } => ("needs_approval", false),
+            ExecApprovalRequirement::NeedsHumanApproval { .. } => ("needs_human_approval", false),
+            ExecApprovalRequirement::Forbidden { .. } => ("forbidden", false),
+        };
+        drop(tracing::info_span!(
+            "exec_policy_decision",
+            approval_policy = crate::safety::approval_policy_name(approval_policy),
+            program = command.first().map_or("", String::as_str),
+            commands = commands.len() as i64,
+            forbidden_rule_matched,
+            allow_rule_matched,
+            outcome,
+            bypass_sandbox,
+        ));
+        requirement
     }
 
     pub(crate) async fn append_amendment_and_update(

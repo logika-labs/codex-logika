@@ -1085,11 +1085,14 @@ impl PluginsManager {
     }
 
     #[instrument(
+        // logika: legacy[undeclared-span]
         name = "plugins_for_config",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.name = "plugins_for_config",
+            // logika: legacy[undeclared-attribute]
             plugins_enabled = config.plugins_enabled
         )
     )]
@@ -2359,7 +2362,9 @@ impl PluginsManager {
         level = "trace",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             plugins_enabled = config.plugins_enabled,
+            // logika: legacy[undeclared-attribute]
             remote_plugin_enabled = config.remote_plugin_enabled
         )
     )]
@@ -3821,6 +3826,7 @@ impl PluginsManager {
                 .await
                 {
                     Ok(()) => {}
+                    // logika: legacy[swallowed-exception]
                     Err(
                         RemotePluginCatalogError::AuthRequired
                         | RemotePluginCatalogError::UnsupportedAuthMode,

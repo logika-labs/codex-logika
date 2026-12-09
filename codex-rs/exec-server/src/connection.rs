@@ -70,12 +70,19 @@ impl JsonRpcConnectionEvent {
         let queued_at = Instant::now();
         // Record phase offsets from receipt because detached work can keep the span open.
         let request_span = tracing::info_span!(
+            // logika: legacy[undeclared-span]
             "codex.exec_server.request",
+            // logika: legacy[undeclared-attribute]
             otel.kind = "server",
+            // logika: legacy[undeclared-attribute]
             otel.name = "unknown",
+            // logika: legacy[undeclared-attribute]
             method = request.method.as_str(),
+            // logika: legacy[undeclared-attribute]
             rpc.dispatch_offset_ns = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             rpc.response_enqueue_offset_ns = tracing::field::Empty,
+            // logika: legacy[undeclared-attribute]
             result = tracing::field::Empty,
         );
         if let Some(trace) = &request.trace
@@ -369,6 +376,7 @@ impl JsonRpcConnection {
                                     line.pop();
                                 }
                                 Ok(_) => {}
+                                // logika: legacy[swallowed-exception]
                                 Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => {}
                                 Err(err) => {
                                     send_disconnected(

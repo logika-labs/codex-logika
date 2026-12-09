@@ -147,6 +147,7 @@ impl UserVerificationProvider for NativeProvider {
             .label(&self.namespace.label);
         match options.delete() {
             Ok(()) => {}
+            // logika: legacy[swallowed-exception]
             Err(error) if error.code() == errSecItemNotFound => {}
             Err(error) => return Err(keychain_error(error)),
         }

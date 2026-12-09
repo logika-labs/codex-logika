@@ -26,6 +26,7 @@ pub(crate) fn prepare(home: &Path, owner: BorrowedHandle<'_>) -> Result<()> {
     };
     match open() {
         Ok(_) => return Ok(()),
+        // logika: legacy[swallowed-exception]
         Err(error)
             if error
                 .downcast_ref::<io::Error>()

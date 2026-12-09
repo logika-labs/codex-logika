@@ -70,6 +70,77 @@ pub fn assess_patch_safety(
     permission_profile: &PermissionProfile,
     matching: &PatchPolicyMatcher<'_>,
 ) -> io::Result<SafetyCheck> {
+    let check = assess(action, policy, permission_profile, matching);
+    let outcome = match &check {
+        Ok(SafetyCheck::AutoApprove) => "auto_approved",
+        Ok(SafetyCheck::AskUser) => "ask_user",
+        Ok(SafetyCheck::Reject { .. }) => "rejected",
+        Err(_) => "error",
+    };
+    // The writability of each target is read again here, apart from the shortcut the decision
+    // takes for full-disk policies, so the rule judges the paths and not the decision's verdict.
+    let full_disk_write = matching
+        .configured_policy
+        .has_full_disk_write_access_with_context(&matching.context);
+    let mut targets = 0_i64;
+    let mut outside_writable = 0_i64;
+    for (path, change) in action.changes() {
+        let move_path = match change {
+            ApplyPatchFileChange::Update { move_path, .. } => move_path.as_ref(),
+            ApplyPatchFileChange::Add { .. } | ApplyPatchFileChange::Delete { .. } => None,
+        };
+        for target in std::iter::once(path).chain(move_path) {
+            targets += 1;
+            if !matching.can_write_path(target).unwrap_or(false) {
+                outside_writable += 1;
+            }
+        }
+    }
+    let span = tracing::info_span!(
+        "patch_safety",
+        approval_policy = approval_policy_name(policy),
+        permission_profile = permission_profile_name(permission_profile),
+        full_disk_write,
+        patch_targets = targets,
+        paths_outside_writable = outside_writable,
+        outcome,
+        // logika: ignore[undeclared-attribute] -- tracing-opentelemetry reads otel.status_* as the span status, not as attributes
+        otel.status_code = tracing::field::Empty,
+        // logika: ignore[undeclared-attribute] -- the span status description, not an attribute
+        otel.status_description = tracing::field::Empty,
+    );
+    if let Err(error) = &check {
+        span.record("otel.status_code", "ERROR");
+        span.record("otel.status_description", error.to_string());
+    }
+    drop(span);
+    check
+}
+
+/// The approval policy as configured (`never`, `on-request`, `untrusted`, `granular`).
+pub(crate) fn approval_policy_name(policy: AskForApproval) -> &'static str {
+    match policy {
+        AskForApproval::UnlessTrusted => "untrusted",
+        AskForApproval::OnRequest => "on-request",
+        AskForApproval::Granular(_) => "granular",
+        AskForApproval::Never => "never",
+    }
+}
+
+fn permission_profile_name(profile: &PermissionProfile) -> &'static str {
+    match profile {
+        PermissionProfile::Managed { .. } => "managed",
+        PermissionProfile::Disabled => "disabled",
+        PermissionProfile::External { .. } => "external",
+    }
+}
+
+fn assess(
+    action: &ApplyPatchAction,
+    policy: AskForApproval,
+    permission_profile: &PermissionProfile,
+    matching: &PatchPolicyMatcher<'_>,
+) -> io::Result<SafetyCheck> {
     if action.is_empty() {
         return Ok(SafetyCheck::Reject {
             reason: "empty patch".to_string(),

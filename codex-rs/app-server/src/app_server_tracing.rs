@@ -98,17 +98,29 @@ fn app_server_request_span_template(
     connection_id: ConnectionId,
 ) -> Span {
     info_span!(
+        // logika: legacy[undeclared-span]
         "app_server.request",
+        // logika: legacy[undeclared-attribute]
         otel.kind = "server",
+        // logika: legacy[undeclared-attribute]
         otel.name = method,
+        // logika: legacy[undeclared-attribute]
         rpc.system = "jsonrpc",
+        // logika: legacy[undeclared-attribute]
         rpc.method = method,
+        // logika: legacy[undeclared-attribute]
         rpc.transport = transport,
+        // logika: legacy[undeclared-attribute]
         rpc.request_id = %request_id,
+        // logika: legacy[undeclared-attribute]
         app_server.connection_id = %connection_id,
+        // logika: legacy[undeclared-attribute]
         app_server.api_version = "v2",
+        // logika: legacy[undeclared-attribute]
         app_server.client_name = field::Empty,
+        // logika: legacy[undeclared-attribute]
         app_server.client_version = field::Empty,
+        // logika: legacy[undeclared-attribute]
         turn.id = field::Empty,
     )
 }

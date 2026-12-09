@@ -225,12 +225,16 @@ impl<H: ReviewHost> ReviewRequest<'_, H> {
 
 impl<H: ReviewHost> SynchronousApprovalReviewer for ReviewRequest<'_, H> {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "guardian_review",
         level = "debug",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             review_id = self.approval_id,
+            // logika: legacy[undeclared-attribute]
             thread_id = %self.thread_id,
+            // logika: legacy[undeclared-attribute]
             tool_call_id = self.tool_call_id,
         )
     )]

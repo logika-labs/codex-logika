@@ -40,6 +40,7 @@ pub(crate) fn sender() -> io::Result<mpsc::Sender<ChildToReap>> {
                 } else {
                     match receiver.recv_timeout(Duration::from_millis(10)) {
                         Ok(pid) => pending.push(pid),
+                        // logika: legacy[swallowed-exception]
                         Err(mpsc::RecvTimeoutError::Timeout) => {}
                         Err(mpsc::RecvTimeoutError::Disconnected) => return,
                     }

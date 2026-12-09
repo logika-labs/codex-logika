@@ -118,6 +118,7 @@ impl ClientToolCatalog {
     }
 
     /// Captures tools and their client-local revision together, without retaining them in the client.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.catalog.read_snapshot", skip_all)]
     async fn read_current(&self) -> (RwLockReadGuard<'_, CatalogState>, ToolCatalogSnapshot) {
         loop {
@@ -252,24 +253,29 @@ impl ClientToolCatalog {
         let _refresh = self
             .refresh_lock
             .lock()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.catalog.refresh_lock_wait"))
             .await;
         let (tools, meta, context) = fetch()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.catalog.fetch"))
             .await?;
         let _calls = self
             .calls
             .write()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.catalog.active_calls_wait"))
             .await;
         let mut current = self
             .current
             .write()
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("mcp.catalog.publication_lock_wait"))
             .await;
         let Some(_validity) = validate() else {
             return Ok(None);
         };
+        // logika: legacy[undeclared-span]
         let _publication = tracing::info_span!("mcp.catalog.publish").entered();
         let result = publish(&tools, meta.clone(), context);
         match &mut current.source {

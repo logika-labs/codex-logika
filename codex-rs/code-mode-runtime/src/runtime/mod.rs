@@ -292,6 +292,7 @@ fn next_runtime_command(
         match command_rx.try_recv() {
             Ok(command) => return Some(command),
             Err(std_mpsc::TryRecvError::Disconnected) => return None,
+            // logika: legacy[swallowed-exception]
             Err(std_mpsc::TryRecvError::Empty) => {}
         }
 

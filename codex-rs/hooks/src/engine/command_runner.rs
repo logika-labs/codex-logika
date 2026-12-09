@@ -201,17 +201,26 @@ impl CommandHookRuntime {
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.hooks.command",
     level = "trace",
     skip_all,
     fields(
+        // logika: legacy[undeclared-attribute]
         hook.event_name = hook_event_name_label(handler.event_name),
+        // logika: legacy[undeclared-attribute]
         hook.handler_type = hook_handler_type_label(HookHandlerType::Command),
+        // logika: legacy[undeclared-attribute]
         hook.execution_mode = hook_execution_mode_label(handler.execution_mode()),
+        // logika: legacy[undeclared-attribute]
         hook.scope = hook_scope_label(scope_for_event(handler.event_name)),
+        // logika: legacy[undeclared-attribute]
         hook.source = hook_source_label(handler.source),
+        // logika: legacy[undeclared-attribute]
         hook.display_order = handler.display_order,
+        // logika: legacy[undeclared-attribute]
         hook.timeout_sec = handler.timeout_sec,
+        // logika: legacy[undeclared-attribute]
         hook.command_outcome = tracing::field::Empty,
     )
 )]

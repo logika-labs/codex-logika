@@ -810,6 +810,7 @@ impl Session {
         }
     }
 
+    // logika: legacy[undeclared-span]
     #[instrument(name = "session_init", level = "info", skip_all)]
     #[allow(clippy::too_many_arguments)]
     pub(crate) async fn new(
@@ -1309,8 +1310,11 @@ impl Session {
             }
         }
         .instrument(info_span!(
+            // logika: legacy[undeclared-span]
             "session_init.thread_persistence",
+            // logika: legacy[undeclared-attribute]
             otel.name = "session_init.thread_persistence",
+            // logika: legacy[undeclared-attribute]
             session_init.ephemeral = config.ephemeral,
         ));
         let state_db_fut = async {
@@ -1325,8 +1329,11 @@ impl Session {
             }
         }
         .instrument(info_span!(
+            // logika: legacy[undeclared-span]
             "session_init.state_db",
+            // logika: legacy[undeclared-attribute]
             otel.name = "session_init.state_db",
+            // logika: legacy[undeclared-attribute]
             session_init.ephemeral = config.ephemeral,
         ));
 
@@ -1375,7 +1382,9 @@ impl Session {
             (auth, mcp_projection)
         }
         .instrument(info_span!(
+            // logika: legacy[undeclared-span]
             "session_init.auth_mcp",
+            // logika: legacy[undeclared-attribute]
             otel.name = "session_init.auth_mcp",
         ));
 
@@ -1684,7 +1693,9 @@ impl Session {
                 &session_configuration.session_source,
             ))
             .instrument(info_span!(
+                // logika: legacy[undeclared-span]
                 "session_init.plugin_skill_warmup",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "session_init.plugin_skill_warmup",
             ));
             let thread_name_lookup = async {
@@ -1696,7 +1707,9 @@ impl Session {
                 }
             }
             .instrument(info_span!(
+                // logika: legacy[undeclared-span]
                 "session_init.thread_name_lookup",
+                // logika: legacy[undeclared-attribute]
                 otel.name = "session_init.thread_name_lookup",
             ));
             let (instruction_refresh, plugin_skill_errors, thread_name) = tokio::join!(
@@ -1794,8 +1807,11 @@ impl Session {
                     network_proxy_audit_metadata.clone(),
                 )
                 .instrument(info_span!(
+                    // logika: legacy[undeclared-span]
                     "session_init.network_proxy",
+                    // logika: legacy[undeclared-attribute]
                     otel.name = "session_init.network_proxy",
+                    // logika: legacy[undeclared-attribute]
                     session_init.managed_network_requirements_enabled =
                         managed_network_requirements_enabled,
                 ))

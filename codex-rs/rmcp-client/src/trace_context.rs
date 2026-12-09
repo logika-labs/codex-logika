@@ -45,6 +45,7 @@ impl McpRequestTrace {
         }
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "mcp.request", parent = &self.parent, skip_all)]
     pub async fn scope<F: Future>(self, future: F) -> F::Output {
         CURRENT_REQUEST_TRACE.scope(self, future).await
@@ -132,6 +133,7 @@ pub(crate) fn request_span_and_trace_headers(
         .get("method")
         .and_then(Value::as_str)
         .unwrap_or("unknown");
+    // logika: legacy[undeclared-attribute, undeclared-span]
     let span = tracing::info_span!("mcp.http.request", mcp.method = method);
     // Set the parent before the span is entered; never reparent the shared worker.
     codex_otel::set_parent_from_context(&span, context.clone());

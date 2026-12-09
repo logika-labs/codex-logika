@@ -212,6 +212,7 @@ impl RemoteAgentMessageBoard {
                             Err(error) if error.error_len().is_some() => {
                                 return Err(transport_error(error));
                             }
+                            // logika: legacy[swallowed-exception]
                             Err(_) => {}
                         }
                     }

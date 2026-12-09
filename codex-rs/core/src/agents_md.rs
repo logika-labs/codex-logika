@@ -130,6 +130,7 @@ pub(crate) async fn load_project_instructions(
 /// discovered doc. If no documentation file is found the function returns
 /// `Ok(None)`. Unexpected I/O failures bubble up as `Err` so callers can
 /// decide how to handle them.
+// logika: legacy[undeclared-attribute, undeclared-span]
 #[tracing::instrument(name = "agents_md.load", skip_all, fields(max_total = max_total))]
 async fn read_agents_md(
     config: &Config,
@@ -197,6 +198,7 @@ async fn read_agents_md(
 
 /// Discovers AGENTS.md files from the project root to the current working
 /// directory, inclusive. Symlinks are allowed.
+// logika: legacy[undeclared-span]
 #[tracing::instrument(name = "agents_md.discover", skip_all)]
 async fn agents_md_paths(
     config: &Config,
@@ -224,6 +226,7 @@ async fn agents_md_paths(
     let filenames = candidate_filenames(config, cwd);
     match batched_instruction_paths(fs, cwd, &project_root_markers, &filenames, sandbox).await {
         Ok(paths) => return Ok(paths),
+        // logika: legacy[swallowed-exception]
         Err(err) if err.kind() == io::ErrorKind::Unsupported => {}
         Err(err) => return Err(err),
     }

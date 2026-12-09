@@ -1016,6 +1016,7 @@ fn synthetic_mount_marker_dir_has_active_process_matching(
         if !process_is_active(pid) {
             match fs::remove_file(&path) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                 Err(err) => panic!(
                     "failed to remove stale synthetic bubblewrap mount marker {}: {err}",
@@ -1037,6 +1038,7 @@ fn cleanup_synthetic_mount_targets(targets: &[SyntheticMountTargetRegistration])
         for target in targets.iter().rev() {
             match fs::remove_file(&target.marker_file) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
                 Err(err) => panic!(
                     "failed to unregister synthetic bubblewrap mount target {}: {err}",
@@ -1052,7 +1054,9 @@ fn cleanup_synthetic_mount_targets(targets: &[SyntheticMountTargetRegistration])
             remove_synthetic_mount_target(&target.target);
             match fs::remove_dir(&target.marker_dir) {
                 Ok(()) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == std::io::ErrorKind::DirectoryNotEmpty => {}
                 Err(err) => panic!(
                     "failed to remove synthetic bubblewrap mount marker directory {}: {err}",
@@ -1079,6 +1083,7 @@ fn remove_synthetic_mount_target(target: &crate::bwrap::SyntheticMountTarget) {
     match target.kind() {
         crate::bwrap::SyntheticMountTargetKind::EmptyFile => match fs::remove_file(path) {
             Ok(()) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
             Err(err) => panic!(
                 "failed to remove synthetic bubblewrap mount target {}: {err}",
@@ -1087,7 +1092,9 @@ fn remove_synthetic_mount_target(target: &crate::bwrap::SyntheticMountTarget) {
         },
         crate::bwrap::SyntheticMountTargetKind::EmptyDirectory => match fs::remove_dir(path) {
             Ok(()) => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == std::io::ErrorKind::DirectoryNotEmpty => {}
             Err(err) => panic!(
                 "failed to remove synthetic bubblewrap mount target {}: {err}",

@@ -28,6 +28,7 @@ pub use parser::UpdateFileChunk;
 pub use parser::parse_patch;
 pub use streaming_parser::StreamingPatchParser;
 use thiserror::Error;
+use tracing::Instrument;
 
 use file_update::AppliedPatch;
 pub use file_update::ApplyPatchFileUpdate;
@@ -398,7 +399,40 @@ async fn apply_hunks_with_options(
     sandbox: Option<&FileSystemSandboxContext>,
 ) -> Result<AppliedPatchDelta, ApplyPatchFailure> {
     let mut delta = AppliedPatchDelta::empty();
-    match apply_hunks_to_files(hunks, options, cwd, fs, sandbox, &mut delta).await {
+    let chunks: usize = hunks
+        .iter()
+        .map(|hunk| match hunk {
+            Hunk::UpdateFile { chunks, .. } => chunks.len(),
+            Hunk::AddFile { .. } | Hunk::DeleteFile { .. } => 0,
+        })
+        .sum();
+    let span = tracing::info_span!(
+        "patch_apply",
+        hunks = hunks.len() as i64,
+        chunks = chunks as i64,
+        // logika: ignore[undeclared-attribute] -- tracing-opentelemetry reads otel.status_* as the span status, not as attributes
+        otel.status_code = tracing::field::Empty,
+        // logika: ignore[undeclared-attribute] -- the span status description, not an attribute
+        otel.status_description = tracing::field::Empty,
+    );
+    let applied = apply_hunks_to_files(hunks, options, cwd, fs, sandbox, &mut delta)
+        .instrument(span.clone())
+        .await;
+    if let Ok(affected) = &applied {
+        let changed = affected.added.len() + affected.modified.len() + affected.deleted.len();
+        drop(tracing::info_span!(
+            parent: &span,
+            "patch_apply.applied",
+            hunks_expected = hunks.len() as i64,
+            files_changed = changed as i64,
+            delta_exact = delta.exact,
+        ));
+    } else if let Err(error) = &applied {
+        span.record("otel.status_code", "ERROR");
+        span.record("otel.status_description", error.to_string());
+    }
+    drop(span);
+    match applied {
         Ok(affected_paths) => {
             print_summary(&affected_paths, stdout).map_err(|error| {
                 ApplyPatchFailure::new(ApplyPatchError::from(error), delta.clone())
@@ -572,6 +606,7 @@ async fn apply_hunks_to_files(
                 let AppliedPatch {
                     original_contents,
                     new_contents,
+                    matches,
                 } = derive_new_contents_from_chunks(
                     &path_uri,
                     chunks,
@@ -580,6 +615,14 @@ async fn apply_hunks_to_files(
                     sandbox,
                 )
                 .await?;
+                for found in &matches {
+                    drop(tracing::info_span!(
+                        "patch_apply.chunk",
+                        match_pass = found.pass,
+                        pattern_lines = found.pattern_lines as i64,
+                        indent_mismatched_lines = found.indent_mismatched_lines as i64,
+                    ));
+                }
                 if let Some(dest) = move_path {
                     let dest_uri = cwd.join(&dest.to_string_lossy())?;
                     let overwritten_move_content = read_optional_file_text_for_delta(
@@ -757,6 +800,7 @@ async fn note_existing_path_delta_support(
     {
         Ok(metadata) if metadata.is_file && !metadata.is_symlink => {}
         Ok(_) => *exact = false,
+        // logika: legacy[swallowed-exception]
         Err(source) if source.kind() == io::ErrorKind::NotFound => {}
         Err(_) => *exact = false,
     }

@@ -266,6 +266,7 @@ impl LazyRemoteExecServerClient {
         })
     }
 
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "codex.exec_server.remote.connect", skip_all)]
     fn connect_once<'a>(
         &'a self,

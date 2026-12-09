@@ -65,6 +65,7 @@ impl AgentsMdManager {
     /// Resolves and validates one coherent snapshot for startup or a request boundary.
     /// Providers own fetching and caching. Warnings survive validation failures;
     /// only validated snapshots replace the applied host instructions.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "agents_md.refresh", skip_all)]
     pub(crate) async fn refresh(
         &self,

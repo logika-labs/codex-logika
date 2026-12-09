@@ -619,12 +619,16 @@ impl RpcClient {
 
     /// Uses the supplied carrier only when this process cannot create an active W3C span.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.request",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = method,
+            // logika: legacy[undeclared-attribute]
             method,
         )
     )]
@@ -690,12 +694,16 @@ impl RpcClient {
     }
 
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.request",
         level = "info",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = method,
+            // logika: legacy[undeclared-attribute]
             method,
         )
     )]
@@ -1449,6 +1457,7 @@ mod tests {
         );
         let _subscriber_guard = tracing::subscriber::set_default(subscriber);
         tracing::callsite::rebuild_interest_cache();
+        // logika: legacy[undeclared-span]
         let parent_span = tracing::info_span!("outbound-parent");
         let expected_trace = codex_otel::span_w3c_trace_context(&parent_span)
             .expect("parent span should have trace context");

@@ -144,11 +144,15 @@ impl EnvironmentRegistryClient {
     /// Register the executor public key and obtain the rendezvous allocation.
     /// The returned registration ID is included in each stream's Noise prologue.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.register",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.register",
+            // logika: legacy[undeclared-attribute]
             result = tracing::field::Empty,
         )
     )]
@@ -238,11 +242,15 @@ impl EnvironmentRegistryClient {
 
     /// Authorize one Noise harness key and obtain the full rendezvous bundle.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.environment_registry.connect",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.environment_registry.connect",
+            // logika: legacy[undeclared-attribute]
             environment_id = %environment_id,
         )
     )]
@@ -389,12 +397,17 @@ impl HarnessKeyValidator for RegistryHarnessKeyValidator {
     /// Noise proves key possession; the registry decides whether that key may use
     /// this executor. The authorization token and public key are checked together.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.remote.environment_registry.validate_harness_key",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             otel.kind = "client",
+            // logika: legacy[undeclared-attribute]
             otel.name = "codex.exec_server.remote.environment_registry.validate_harness_key",
+            // logika: legacy[undeclared-attribute]
             environment_id = %self.environment_id,
+            // logika: legacy[undeclared-attribute]
             executor_registration_id = %self.executor_registration_id,
         )
     )]
@@ -1004,12 +1017,17 @@ async fn run_remote_environment_connections<H: NoiseStreamHandler>(
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.exec_server.remote.rendezvous.connect",
     skip_all,
     fields(
+        // logika: legacy[undeclared-attribute]
         otel.kind = "client",
+        // logika: legacy[undeclared-attribute]
         otel.name = "codex.exec_server.remote.rendezvous.connect",
+        // logika: legacy[undeclared-attribute]
         request_id = request_id,
+        // logika: legacy[undeclared-attribute]
         result = tracing::field::Empty,
     )
 )]
@@ -1670,6 +1688,7 @@ mod tests {
 
         let response = client
             .register_environment("environment-requested", &executor_public_key)
+            // logika: legacy[undeclared-span]
             .instrument(tracing::info_span!("remote-operation"))
             .await
             .expect("register environment");

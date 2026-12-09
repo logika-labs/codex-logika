@@ -24,6 +24,8 @@ use statsig_client::HttpClientFuture;
 use statsig_client::NetworkOptions;
 use statsig_client::StatsigError;
 
+const STATSIG_NETWORK_DISABLED: bool = true;
+
 /// Sends Statsig traffic through an existing, configured Codex HTTP pool.
 #[derive(Debug)]
 pub struct StatsigHttpClient {
@@ -40,6 +42,10 @@ impl StatsigHttpClient {
 impl HttpClient for StatsigHttpClient {
     fn send(&self, request: Request<Bytes>, options: NetworkOptions) -> HttpClientFuture<'_> {
         Box::pin(async move {
+            // This fork fetches no feature gates from, and logs no exposures to, OpenAI's Statsig.
+            if STATSIG_NETWORK_DISABLED {
+                return Err(StatsigError::Network(telemetry::POLICY_DENIED.into()));
+            }
             let (mut parts, body) = request.into_parts();
             parts
                 .headers

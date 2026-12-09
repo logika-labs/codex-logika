@@ -17,9 +17,11 @@ impl ResponsesWebsocketClient {
     /// Opens a socket using the caller's reusable connector and this client's current auth.
     /// The caller owns the lifetime of the connector's TLS configuration snapshot.
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "responses_websocket.connect",
         level = "info",
         skip_all,
+        // logika: legacy[undeclared-attribute]
         fields(transport = "responses_websocket", api.path = "/responses")
     )]
     pub async fn connect_with_connector(

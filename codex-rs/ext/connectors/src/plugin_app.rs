@@ -32,6 +32,7 @@ pub enum PluginAppProviderError {
 
 impl PluginAppProvider {
     /// Returns the app declarations contributed by `plugin`.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "connectors.plugin.declarations.load", skip_all)]
     pub async fn load(
         &self,

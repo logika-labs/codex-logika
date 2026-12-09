@@ -225,6 +225,7 @@ impl RequestSerializationQueues {
 
         if should_spawn {
             let queues = self.clone();
+            // logika: legacy[undeclared-attribute, undeclared-span]
             let span = tracing::debug_span!("app_server.serialized_request_queue", ?key);
             tokio::spawn(async move { queues.drain(key).await }.instrument(span));
         }

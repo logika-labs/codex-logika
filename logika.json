@@ -1,0 +1,356 @@
+{
+  "ledger": "codex_monorepo",
+  "project": "pr_cB2jn8bv",
+  "components": [
+    {
+      "name": "codex",
+      "paths": [
+        "codex-rs/"
+      ],
+      "languages": [
+        "rust"
+      ],
+      "init": [
+        "codex-rs/otel/src/provider.rs",
+        "codex-rs/exec/src/lib.rs",
+        "codex-rs/tui/src/startup_orchestration.rs",
+        "codex-rs/app-server/src/lib.rs"
+      ],
+      "version": "codex-rs/Cargo.toml: workspace.package.version",
+      "instrumented": true,
+      "conventions": {
+        "notes": "Codex logs through `tracing`; tracing-opentelemetry sends its spans to Logika's enhancer (codex-otel's provider). A ledger event is a `tracing::info_span!` named with the event, its params as fields at creation; a moment is a span created and dropped at once. Errors: `otel.status_code = \"ERROR\"` recorded on the span."
+      }
+    }
+  ],
+  "config": {
+    "generate": [],
+    "ignore": [
+      "**/tests/**",
+      "**/*_tests.rs",
+      "**/tests.rs",
+      "**/benches/**",
+      "codex-rs/*/examples/**",
+      "codex-rs/windows-sandbox-rs/sandbox_smoketests.py",
+      "codex-rs/skills/src/assets/samples/**",
+      "logika-demo/**"
+    ],
+    "questions": "nock"
+  },
+  "params": {
+    "approval_policy": {
+      "type": "str",
+      "description": "the approval policy in force: never, on-request, untrusted or granular",
+      "dimension": true
+    },
+    "permission_profile": {
+      "type": "str",
+      "description": "the permission profile: managed (Codex's sandbox), disabled or external",
+      "dimension": true
+    },
+    "full_disk_write": {
+      "type": "bool",
+      "description": "whether the file-system policy grants write access to the whole disk"
+    },
+    "patch_targets": {
+      "type": "int",
+      "description": "paths the patch writes: each added, deleted or updated file, and each move destination"
+    },
+    "paths_outside_writable": {
+      "type": "int",
+      "description": "of the patch's targets, how many the file-system policy does not let Codex write"
+    },
+    "outcome": {
+      "type": "str",
+      "description": "how the operation ended, one word from a small fixed set",
+      "dimension": true
+    },
+    "program": {
+      "type": "str",
+      "description": "the command's first word, the program it runs"
+    },
+    "commands": {
+      "type": "int",
+      "description": "the commands the policy judged: a shell script's parsed commands, else one"
+    },
+    "forbidden_rule_matched": {
+      "type": "bool",
+      "description": "whether a prefix rule of the exec policy that forbids matched any of the commands"
+    },
+    "allow_rule_matched": {
+      "type": "bool",
+      "description": "whether a prefix rule of the exec policy that allows matched any of the commands"
+    },
+    "bypass_sandbox": {
+      "type": "bool",
+      "description": "whether the command runs outside the sandbox on its first attempt"
+    },
+    "hunks": {
+      "type": "int",
+      "description": "the patch's hunks: one per file added, deleted or updated"
+    },
+    "chunks": {
+      "type": "int",
+      "description": "the change chunks across the patch's file updates"
+    },
+    "hunks_expected": {
+      "type": "int",
+      "description": "the patch's hunks, each of which must change one file"
+    },
+    "files_changed": {
+      "type": "int",
+      "description": "files added, modified or deleted by the patch as applied"
+    },
+    "delta_exact": {
+      "type": "bool",
+      "description": "whether the recorded before and after contents are exact, so the change can be undone"
+    },
+    "match_pass": {
+      "type": "str",
+      "description": "how a chunk's old lines were found in the file: exact, trailing_whitespace, indentation or unicode",
+      "dimension": true
+    },
+    "pattern_lines": {
+      "type": "int",
+      "description": "the old lines a chunk matched in the file"
+    },
+    "indent_mismatched_lines": {
+      "type": "int",
+      "description": "of the lines a chunk matched, how many differ from the patch in leading whitespace"
+    },
+    "turn_id": {
+      "type": "str",
+      "description": "the turn the work belongs to",
+      "identity": true
+    },
+    "max_retries": {
+      "type": "int",
+      "description": "the stream retries the provider allows a request"
+    },
+    "attempt": {
+      "type": "int",
+      "description": "which retry this is, from 1"
+    },
+    "decision": {
+      "type": "str",
+      "description": "what the retry handler chose: retry, reconnect, fallback_transport, not_retryable or exhausted",
+      "dimension": true
+    },
+    "error_kind": {
+      "type": "str",
+      "description": "the kind of error, its variant's name without what it carries",
+      "dimension": true
+    },
+    "delay_ms": {
+      "type": "int",
+      "description": "the wait before the next attempt, in milliseconds, the server's advice included"
+    },
+    "phase": {
+      "type": "str",
+      "description": "when the compaction runs relative to the turn",
+      "dimension": true
+    },
+    "trigger": {
+      "type": "str",
+      "description": "what started the compaction: the user or the token limit",
+      "dimension": true
+    },
+    "summary_chars": {
+      "type": "int",
+      "description": "characters in the summary the compacted history carries, whitespace trimmed"
+    },
+    "user_messages_before": {
+      "type": "int",
+      "description": "the user's own messages in the history before compaction, summaries and context left out"
+    },
+    "user_messages_kept": {
+      "type": "int",
+      "description": "the user's own messages in the history that replaces it"
+    },
+    "replacement_items": {
+      "type": "int",
+      "description": "items in the history that replaces the compacted one"
+    },
+    "rollout_file": {
+      "type": "str",
+      "description": "the session's rollout file name, which holds the thread's id",
+      "identity": true
+    },
+    "requested": {
+      "type": "str",
+      "description": "how the writer was ended: shutdown, discard, or dropped without either",
+      "dimension": true
+    },
+    "items_queued": {
+      "type": "int",
+      "description": "rollout items handed to the writer over its life"
+    },
+    "items_written": {
+      "type": "int",
+      "description": "rollout items the writer wrote to the file over its life"
+    },
+    "items_pending": {
+      "type": "int",
+      "description": "rollout items still unwritten when the writer ended"
+    }
+  },
+  "events": [
+    {
+      "name": "patch_safety",
+      "message": "Patch of {patch_targets} paths: {outcome} under {approval_policy}",
+      "params": [
+        "approval_policy",
+        "permission_profile",
+        "full_disk_write",
+        "patch_targets",
+        "paths_outside_writable",
+        "outcome"
+      ],
+      "validate": "(outcome <> 'auto_approved' OR full_disk_write = true OR paths_outside_writable = 0) AND (approval_policy <> 'never' OR outcome <> 'ask_user') AND (patch_targets > 0 OR outcome = 'rejected')"
+    },
+    {
+      "name": "exec_policy_decision",
+      "message": "{program}: {outcome} under {approval_policy}",
+      "params": [
+        "approval_policy",
+        "program",
+        "commands",
+        "forbidden_rule_matched",
+        "allow_rule_matched",
+        "outcome",
+        "bypass_sandbox"
+      ],
+      "validate": "(forbidden_rule_matched = false OR outcome = 'forbidden') AND (approval_policy <> 'never' OR outcome IN ('run', 'forbidden')) AND (bypass_sandbox = false OR allow_rule_matched = true)"
+    },
+    {
+      "name": "patch_apply",
+      "message": "Patch of {hunks} hunks ({chunks} chunks) applied",
+      "params": [
+        "hunks",
+        "chunks"
+      ],
+      "span": {
+        "timeout": "2m",
+        "paths": [
+          {
+            "match": "chunk* applied",
+            "description": "A patch applies every chunk, then closes as applied"
+          }
+        ]
+      },
+      "children": [
+        {
+          "name": "chunk",
+          "message": "Chunk of {pattern_lines} lines matched ({match_pass})",
+          "params": [
+            "match_pass",
+            "pattern_lines",
+            "indent_mismatched_lines"
+          ],
+          "validate": "indent_mismatched_lines = 0"
+        },
+        {
+          "name": "applied",
+          "message": "{files_changed} of {hunks_expected} files changed",
+          "params": [
+            "hunks_expected",
+            "files_changed",
+            "delta_exact"
+          ],
+          "validate": "files_changed = hunks_expected"
+        }
+      ]
+    },
+    {
+      "name": "model_sample",
+      "message": "Sampling request in turn {turn_id}",
+      "params": [
+        "turn_id",
+        "max_retries"
+      ],
+      "span": {
+        "timeout": "30m",
+        "paths": [
+          "retry* settled",
+          "retry* settled .*"
+        ]
+      },
+      "children": [
+        {
+          "name": "retry",
+          "message": "Stream error {error_kind}: {decision} (attempt {attempt} of {max_retries})",
+          "params": [
+            "turn_id",
+            "attempt",
+            "max_retries",
+            "decision",
+            "error_kind",
+            "delay_ms?"
+          ],
+          "validate": "decision <> 'retry' OR attempt <= max_retries"
+        },
+        {
+          "name": "settled",
+          "message": "Sampling request in turn {turn_id} {outcome}",
+          "params": [
+            "turn_id",
+            "outcome",
+            "error_kind?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "compaction",
+      "message": "Compaction in turn {turn_id} ({phase})",
+      "params": [
+        "turn_id",
+        "phase",
+        "trigger"
+      ],
+      "span": {
+        "timeout": "10m",
+        "paths": [
+          "replaced",
+          ".*"
+        ]
+      },
+      "children": [
+        {
+          "name": "replaced",
+          "message": "History replaced: {replacement_items} items, {user_messages_kept} of {user_messages_before} user messages, a summary of {summary_chars} characters",
+          "params": [
+            "summary_chars",
+            "user_messages_before",
+            "user_messages_kept",
+            "replacement_items"
+          ],
+          "validate": "summary_chars > 0 AND (user_messages_before = 0 OR user_messages_kept > 0)"
+        }
+      ]
+    },
+    {
+      "name": "rollout_close",
+      "message": "Rollout {rollout_file} closed ({requested}): {items_written} of {items_queued} items written",
+      "params": [
+        "rollout_file",
+        "requested",
+        "items_queued",
+        "items_written",
+        "items_pending"
+      ],
+      "validate": "requested = 'discard' OR (items_written = items_queued AND items_pending = 0)"
+    }
+  ],
+  "rules": [
+    {
+      "name": "retries_settle",
+      "on": "model_sample.retry.turn_id",
+      "expect": [
+        "model_sample.settled.turn_id"
+      ],
+      "within": "15m",
+      "description": "A retried model request settles within 15 minutes"
+    }
+  ]
+}

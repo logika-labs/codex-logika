@@ -125,6 +125,7 @@ mod platform {
         dir_builder.mode(SOCKET_DIR_MODE);
         match dir_builder.create(socket_dir).await {
             Ok(()) => return Ok(()),
+            // logika: legacy[swallowed-exception]
             Err(err) if err.kind() == ErrorKind::AlreadyExists => {}
             Err(err) => return Err(err),
         }

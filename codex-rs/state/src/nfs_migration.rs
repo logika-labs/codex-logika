@@ -266,6 +266,7 @@ impl NfsDbMigration {
             wal_path.push("-wal");
             match File::open(wal_path) {
                 Ok(file) => source_files.push(file),
+                // logika: legacy[swallowed-exception]
                 Err(error) if error.kind() == ErrorKind::NotFound => {}
                 Err(error) => return Err(error).context("cannot open source WAL"),
             }

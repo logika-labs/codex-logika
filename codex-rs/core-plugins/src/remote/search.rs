@@ -32,6 +32,7 @@ pub struct RemotePluginSearchPage {
 #[instrument(
     level = "debug",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(plugin.scope = ?search.scope, plugin.limit = search.limit)
 )]
 pub async fn search_remote_plugins(

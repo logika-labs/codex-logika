@@ -549,6 +549,7 @@ impl ClipboardWorker {
                     }
                     self.pending = None;
                 }
+                // logika: legacy[swallowed-exception]
                 Err(mpsc::TryRecvError::Empty) => {}
             }
         }

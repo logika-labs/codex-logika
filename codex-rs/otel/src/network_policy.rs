@@ -46,10 +46,10 @@ impl<E: SpanExporter> SpanExporter for PolicyExporter<E> {
     async fn export(&self, batch: Vec<SpanData>) -> OTelSdkResult {
         self.run_export(|| self.exporter.export(batch)).await
     }
-    fn shutdown_with_timeout(&mut self, timeout: Duration) -> OTelSdkResult {
+    fn shutdown_with_timeout(&self, timeout: Duration) -> OTelSdkResult {
         self.exporter.shutdown_with_timeout(timeout)
     }
-    fn force_flush(&mut self) -> OTelSdkResult {
+    fn force_flush(&self) -> OTelSdkResult {
         self.exporter.force_flush()
     }
     fn set_resource(&mut self, resource: &Resource) {

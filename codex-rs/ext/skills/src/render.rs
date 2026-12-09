@@ -578,6 +578,7 @@ impl AvailableSkillsRender {
 #[tracing::instrument(
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(catalog_entry_count = catalog.entries.len())
 )]
 pub(crate) fn render_available_skills(

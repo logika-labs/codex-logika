@@ -754,6 +754,7 @@ mod tests {
         let guard = subscriber.set_default();
 
         tracing::trace!("threadless-before");
+        // logika: legacy[undeclared-attribute, undeclared-span]
         tracing::info_span!("feedback-thread", thread_id = "thread-1", turn = 1).in_scope(|| {
             tracing::info!(foo = 2, "thread-scoped");
         });

@@ -181,6 +181,7 @@ impl ExecutorPluginProvider {
     }
 
     /// Resolves a plugin and retains the exact filesystem used for package access.
+    // logika: legacy[undeclared-span]
     #[tracing::instrument(name = "plugins.executor.package.resolve", skip_all)]
     pub async fn resolve_bound(
         &self,
@@ -344,6 +345,7 @@ async fn find_manifest(
                     return Ok(Some(candidate_uri));
                 }
                 Ok(_) => {}
+                // logika: legacy[swallowed-exception]
                 Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                 Err(source) => {
                     return Err(ExecutorPluginProviderError::InspectManifest {
@@ -363,6 +365,7 @@ async fn find_manifest(
                 {
                     Ok(metadata) if metadata.is_symlink => return Ok(Some(candidate_uri)),
                     Ok(_) => {}
+                    // logika: legacy[swallowed-exception]
                     Err(error) if error.kind() == io::ErrorKind::NotFound => {}
                     Err(source) => {
                         return Err(ExecutorPluginProviderError::InspectManifest {

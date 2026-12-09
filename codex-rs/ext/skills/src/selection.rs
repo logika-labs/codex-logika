@@ -15,7 +15,9 @@ const SKILL_PATH_PREFIX: &str = "skill://";
     level = "trace",
     skip_all,
     fields(
+        // logika: legacy[undeclared-attribute]
         input_count = inputs.len(),
+        // logika: legacy[undeclared-attribute]
         catalog_entry_count = catalog.entries.len()
     )
 )]

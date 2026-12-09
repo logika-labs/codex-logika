@@ -41,6 +41,9 @@ pub enum FeedbackDelivery {
     Unconfirmed,
 }
 
+/// This fork never uploads feedback reports to OpenAI's Sentry project.
+pub(crate) const FEEDBACK_UPLOAD_DISABLED: bool = true;
+
 /// Sends persisted report parts without retries or request diagnostics.
 pub struct FeedbackTransport {
     client_pool: RouteAwareClientPool,
@@ -62,6 +65,13 @@ impl FeedbackTransport {
 
     /// Make one attempt. Callers own retry decisions and must retain the same bytes.
     pub async fn send(&self, envelope: Vec<u8>) -> FeedbackDelivery {
+        if FEEDBACK_UPLOAD_DISABLED {
+            drop(envelope);
+            return FeedbackDelivery::Rejected {
+                status: StatusCode::FORBIDDEN.as_u16(),
+                retry_after: None,
+            };
+        }
         let response = upload::envelope_request(
             &self.client_pool,
             &self.dsn,

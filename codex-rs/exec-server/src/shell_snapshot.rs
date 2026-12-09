@@ -110,10 +110,13 @@ pub(crate) fn validate_scope(scope_id: &str) -> Result<(), JSONRPCErrorError> {
 
 impl ShellSnapshotCache {
     #[tracing::instrument(
+        // logika: legacy[undeclared-span]
         name = "codex.exec_server.process_prepare_shell_snapshot",
         skip_all,
         fields(
+            // logika: legacy[undeclared-attribute]
             process.id = crate::process_telemetry::trace_process_id(params.process_id.as_str()),
+            // logika: legacy[undeclared-attribute]
             snapshot_requested = params.shell_snapshot.is_some(),
         ),
     )]
@@ -400,8 +403,10 @@ impl ShellSnapshotCache {
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.exec_server.process_capture_shell_snapshot",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(process.id = crate::process_telemetry::trace_process_id(params.process_id.as_str())),
 )]
 async fn capture_snapshot(

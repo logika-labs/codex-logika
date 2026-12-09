@@ -552,6 +552,7 @@ pub(crate) struct AsyncManagedClient {
 impl AsyncManagedClient {
     // Keep this constructor flat so the startup inputs remain readable at the
     // single call site instead of introducing a one-off params wrapper.
+    // logika: legacy[undeclared-attribute]
     #[instrument(level = "trace", skip_all, fields(server_name = %server_key.name()))]
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn new(
@@ -822,6 +823,7 @@ impl AsyncManagedClient {
                     client.client.shutdown().await;
                 }
             },
+            // logika: legacy[swallowed-exception]
             Err(StartupOutcomeError::Cancelled) => {}
             Err(error) => {
                 warn!("failed to initialize MCP client during shutdown: {error:#}");
@@ -941,6 +943,7 @@ impl From<anyhow::Error> for StartupOutcomeError {
     }
 }
 
+// logika: legacy[undeclared-attribute]
 #[instrument(level = "trace", skip_all, fields(server_name = %server_name))]
 pub(crate) async fn list_tools_for_client_uncached(
     server_name: &str,
@@ -1235,6 +1238,7 @@ fn validate_mcp_server_name(server_name: &str) -> Result<()> {
     Ok(())
 }
 
+// logika: legacy[undeclared-attribute]
 #[instrument(level = "trace", skip_all, fields(server_name = %server_name))]
 async fn start_server_task(
     server_name: String,
@@ -1538,6 +1542,7 @@ struct StartServerTaskParams {
 }
 
 #[allow(clippy::too_many_arguments)]
+// logika: legacy[undeclared-attribute]
 #[instrument(level = "trace", skip_all, fields(server_name = %server_key.name()))]
 pub(crate) async fn make_rmcp_client(
     ema_auth: Option<Result<crate::ema_auth::EmaConnectionAuth, StartupOutcomeError>>,

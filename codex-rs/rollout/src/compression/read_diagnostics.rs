@@ -103,6 +103,7 @@ impl Read for DiagnosticDecoder {
                 }
                 self.failure = Some(details);
             }
+            // logika: legacy[swallowed-exception]
             Err(_) => {}
         }
         result

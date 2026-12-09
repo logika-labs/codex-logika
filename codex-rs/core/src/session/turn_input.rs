@@ -296,9 +296,11 @@ pub(super) struct RealtimeAdmission<'a> {
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.turn_input",
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(conversation.id = %session.thread_id, turn.id)
 )]
 pub(super) async fn admit(
@@ -431,9 +433,11 @@ pub(super) async fn admit(
 }
 
 #[tracing::instrument(
+    // logika: legacy[undeclared-span]
     name = "codex.turn_input",
     level = "trace",
     skip_all,
+    // logika: legacy[undeclared-attribute]
     fields(conversation.id = %session.thread_id, turn.id)
 )]
 pub(super) async fn handle_recovery(
