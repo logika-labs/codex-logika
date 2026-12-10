@@ -2,7 +2,9 @@
 
 A fork of [openai/codex](https://github.com/openai/codex) at `rust-v0.175.0`, instrumented with
 [Logika](https://logika.host) to show what it catches in an agent that fails without throwing. It is a
-demonstration, not a maintained distribution; the branch is `logika`.
+demonstration, never synced with upstream, not a maintained distribution. It is not affiliated with or endorsed
+by OpenAI; "Codex" names the upstream project it is a fork of, under its Apache-2.0 licence ([LICENSE](LICENSE),
+[NOTICE](NOTICE)). The files changed from upstream are those `git diff rust-v0.175.0 HEAD` lists.
 
 Logika: the repository declares a typed ledger of the events its code emits (`logika.json`), the code emits them
 as plain OpenTelemetry spans, and Logika judges the stream against the ledger's rules and raises issues.
@@ -51,8 +53,9 @@ Each event is a `tracing::info_span!` named with the event; a moment is a span c
 
 ## Build and run
 
-Rust as `codex-rs/rust-toolchain.toml` pins; `logika-otel` is a path dependency on the Logika monorepo
-(`../../../logika/otel/rust` from `codex-rs`), until the crate's next release carries the version used here.
+Rust as `codex-rs/rust-toolchain.toml` pins; `logika-otel` comes from crates.io. The Logika CLI installs with
+`curl -fsSL https://logika.host/install.sh | sh`. `logika.json` names no Logika project: `logika login` (or
+`logika init`) in this repository signs in, picks or creates one, and writes its id there.
 
 ```sh
 cd codex-rs
