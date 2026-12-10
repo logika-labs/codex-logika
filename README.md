@@ -1,3 +1,7 @@
+> **This is [Codex](https://github.com/openai/codex), instrumented with [Logika](https://logika.host) to catch its real bugs.**
+> [README-LOGIKA.md](README-LOGIKA.md) shows what Logika catches here and how to run it yourself.
+> This fork is not affiliated with or endorsed by the Codex project.
+
 <p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
 <p align="center">
   <img src="https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png" alt="Codex CLI splash" width="80%" />
